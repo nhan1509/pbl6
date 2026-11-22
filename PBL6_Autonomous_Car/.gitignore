@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+test-results/
+*.o
+*.elf
+*.bin
+*.exe
