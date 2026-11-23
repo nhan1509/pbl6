@@ -1,0 +1,142 @@
+test_format_lifecycle_and_frame (test_camera_csi.TestCSI.test_format_lifecycle_and_frame) ... ok
+test_reject_usb_configuration (test_camera_csi.TestCSI.test_reject_usb_configuration) ... ok
+test_start_error_releases_camera (test_camera_csi.TestCSI.test_start_error_releases_camera) ... ok
+test_auto_two_stations (test_dieu_phoi.Test.test_auto_two_stations) ... ok
+test_camera_one_photo (test_dieu_phoi.Test.test_camera_one_photo) ... ok
+test_loi_khong_bi_xoa_bang_tam_dung (test_dieu_phoi.Test.test_loi_khong_bi_xoa_bang_tam_dung) ... LOI CHUYEN: test
+ok
+test_pose_requires_stop (test_dieu_phoi.Test.test_pose_requires_stop) ... ok
+test_return_cancel_route (test_dieu_phoi.Test.test_return_cancel_route) ... ok
+test_schedule_once (test_dieu_phoi.Test.test_schedule_once) ... ok
+test_stop_during_ai_no_resume (test_dieu_phoi.Test.test_stop_during_ai_no_resume) ... ok
+test_stop_timeout (test_dieu_phoi.Test.test_stop_timeout) ... LOI CHUYEN: Quá thời gian cho phép
+ok
+test_z_deferred_and_frozen_for_scan (test_dieu_phoi.Test.test_z_deferred_and_frozen_for_scan) ... ok
+test_full_six_station_twelve_images_and_end (test_full_native.FullNativeTest.test_full_six_station_twelve_images_and_end) ... ok
+test_native_abort_keeps_first_cause (test_full_native.FullNativeTest.test_native_abort_keeps_first_cause) ... ESP32: ABORT: side gap at/below 4cm (body offset included) | send S then A after inspection
+ESP32: SONAR[0]=OK RAW=100.0 FILTER=100.0 cm
+ESP32: SONAR[1]=OK RAW=1.0 FILTER=1.0 cm
+ESP32: SONAR[2]=OK RAW=100.0 FILTER=100.0 cm
+ESP32: FAILED_STATE=FOLLOW_LINE
+LOI XE: Serial ESP32: ESP32: side gap at/below 4cm (body offset included) ; STATE= {'ticket': '623649001', 'held': True, 'quiet': True, 'fault': False, 'mode': 0, 'l': 0, 'r': 0}
+ok
+test_production_main_web_start_zero_six_stations_end (test_full_native.FullNativeTest.test_production_main_web_start_zero_six_stations_end)
+Actual --xe-that main, HTTP server and C++ protocol; hardware replaced. ... Khoi dong: kiem tra Uno PING...
+Khoi dong phien ESP32 moi va camera CSI...
+Dang nap model nhan dien...
+Dang mo camera USB...
+XE THAT: START -> 6 tram -> END. Cho xac nhan Z=0 va Bat dau chuyen tren web.
+Nguong dung CHUA HIEU CHINH: dung gia tri hien co; da_hieu_chinh van false.
+CHUYEN: ('SAN_SANG', None, 'BOOT')
+CHUYEN: ('SAN_SANG', None, 'IDLE')
+CHUYEN: ('DANG_DUNG', None, 'WAIT_PAUSE')
+CHUYEN: ('DANG_DUNG', None, 'IDLE')
+CHUYEN: ('DANG_CAMERA', None, 'IDLE')
+CHUYEN: ('TAM_DUNG', None, 'IDLE')
+CHUYEN: ('DANG_DI', 'tram_01', 'WAIT_RUN')
+CHUYEN: ('DANG_DI', 'tram_01', 'SEEK')
+CHUYEN: ('DANG_DI', 'tram_01', 'APPROACH')
+CHUYEN: ('DANG_DI', 'tram_01', 'WAIT_STOP')
+CHUYEN: ('DANG_DI', 'tram_01', 'IDLE')
+CHUYEN: ('DANG_CAMERA', 'tram_01', 'IDLE')
+CHUYEN: ('DANG_DI', 'tram_02', 'WAIT_RUN')
+CHUYEN: ('DANG_DI', 'tram_02', 'LEAVE')
+CHUYEN: ('DANG_DI', 'tram_02', 'SEEK')
+CHUYEN: ('DANG_DI', 'tram_02', 'APPROACH')
+CHUYEN: ('DANG_DI', 'tram_02', 'WAIT_STOP')
+CHUYEN: ('DANG_DI', 'tram_02', 'IDLE')
+CHUYEN: ('DANG_CAMERA', 'tram_02', 'IDLE')
+CHUYEN: ('DANG_DI', 'tram_03', 'WAIT_RUN')
+CHUYEN: ('DANG_DI', 'tram_03', 'LEAVE')
+CHUYEN: ('DANG_DI', 'tram_03', 'SEEK')
+CHUYEN: ('DANG_DI', 'tram_03', 'APPROACH')
+CHUYEN: ('DANG_DI', 'tram_03', 'WAIT_STOP')
+CHUYEN: ('DANG_DI', 'tram_03', 'IDLE')
+CHUYEN: ('DANG_CAMERA', 'tram_03', 'IDLE')
+CHUYEN: ('DANG_DI', 'tram_04', 'WAIT_RUN')
+CHUYEN: ('DANG_DI', 'tram_04', 'LEAVE')
+CHUYEN: ('DANG_DI', 'tram_04', 'SEEK')
+CHUYEN: ('DANG_DI', 'tram_04', 'APPROACH')
+CHUYEN: ('DANG_DI', 'tram_04', 'WAIT_STOP')
+CHUYEN: ('DANG_DI', 'tram_04', 'IDLE')
+CHUYEN: ('DANG_CAMERA', 'tram_04', 'IDLE')
+CHUYEN: ('DANG_DI', 'tram_05', 'WAIT_RUN')
+CHUYEN: ('DANG_DI', 'tram_05', 'LEAVE')
+CHUYEN: ('DANG_DI', 'tram_05', 'SEEK')
+CHUYEN: ('DANG_DI', 'tram_05', 'APPROACH')
+CHUYEN: ('DANG_DI', 'tram_05', 'WAIT_STOP')
+CHUYEN: ('DANG_DI', 'tram_05', 'IDLE')
+CHUYEN: ('DANG_CAMERA', 'tram_05', 'IDLE')
+CHUYEN: ('DANG_DI', 'tram_06', 'WAIT_RUN')
+CHUYEN: ('DANG_DI', 'tram_06', 'LEAVE')
+CHUYEN: ('DANG_DI', 'tram_06', 'SEEK')
+CHUYEN: ('DANG_DI', 'tram_06', 'APPROACH')
+CHUYEN: ('DANG_DI', 'tram_06', 'WAIT_STOP')
+CHUYEN: ('DANG_DI', 'tram_06', 'IDLE')
+CHUYEN: ('DANG_CAMERA', 'tram_06', 'IDLE')
+CHUYEN: ('DANG_DI_END', None, 'WAIT_RUN')
+CHUYEN: ('DANG_DI_END', None, 'LEAVE')
+CHUYEN: ('DANG_DI_END', None, 'SEEK')
+CHUYEN: ('DANG_DI_END', None, 'APPROACH')
+CHUYEN: ('DANG_DI_END', None, 'WAIT_STOP')
+CHUYEN: ('DANG_DI_END', None, 'IDLE')
+CHUYEN: ('SAN_SANG', None, 'IDLE')
+ok
+test_avoidance_keeps_overall_deadline_and_stop_priority (test_ghep_tram.AdapterTest.test_avoidance_keeps_overall_deadline_and_stop_priority) ... ok
+test_avoidance_modes_do_not_count_or_stop_at_markers (test_ghep_tram.AdapterTest.test_avoidance_modes_do_not_count_or_stop_at_markers) ... ok
+test_bad_final_position_stops (test_ghep_tram.AdapterTest.test_bad_final_position_stops) ... LOI XE: Xe dừng ngoài vùng mốc cho phép; cần căn lại thủ công ; STATE= {'ticket': '4', 'held': True, 'quiet': True, 'fault': False, 'mode': 0, 'l': 0, 'r': 0}
+ok
+test_dispatcher_full_route_and_no_continue_after_end (test_ghep_tram.AdapterTest.test_dispatcher_full_route_and_no_continue_after_end) ... ok
+test_early_end_stops (test_ghep_tram.AdapterTest.test_early_end_stops) ... LOI XE: Gặp END sớm hoặc gặp thêm trạm sau trạm cuối ; STATE= {'ticket': '2', 'held': False, 'quiet': False, 'fault': False, 'mode': 1, 'l': 0, 'r': 0}
+ok
+test_missing_telemetry_stops (test_ghep_tram.AdapterTest.test_missing_telemetry_stops) ... LOI XE: Mất phản hồi ESP32 ; STATE= {'ticket': '2', 'held': False, 'quiet': False, 'fault': False, 'mode': 1, 'l': 0, 'r': 0}
+ok
+test_no_resume_on_old_hold_status (test_ghep_tram.AdapterTest.test_no_resume_on_old_hold_status) ... ok
+test_resume_same_station_does_not_move (test_ghep_tram.AdapterTest.test_resume_same_station_does_not_move) ... ok
+test_same_frame_not_counted_three_times (test_ghep_tram.AdapterTest.test_same_frame_not_counted_three_times) ... ok
+test_scan_error_keeps_original_photo_and_fails_task (test_ghep_tram.AdapterTest.test_scan_error_keeps_original_photo_and_fails_task) ... ok
+test_six_stations_then_end (test_ghep_tram.AdapterTest.test_six_stations_then_end) ... ok
+test_stale_camera_stops (test_ghep_tram.AdapterTest.test_stale_camera_stops) ... LOI XE: Camera trạm chưa sẵn sàng hoặc frame quá cũ ; STATE= {'ticket': '2', 'held': False, 'quiet': False, 'fault': False, 'mode': 1, 'l': 0, 'r': 0}
+ok
+test_station_not_recounted_until_clear (test_ghep_tram.AdapterTest.test_station_not_recounted_until_clear) ... ok
+test_telemetry_loss_still_stops_during_avoidance (test_ghep_tram.AdapterTest.test_telemetry_loss_still_stops_during_avoidance) ... LOI XE: Mất phản hồi ESP32 ; STATE= {'ticket': '2', 'held': False, 'quiet': False, 'fault': False, 'mode': 2, 'l': 0, 'r': 0}
+ok
+test_unexpected_controller_mode_stops (test_ghep_tram.AdapterTest.test_unexpected_controller_mode_stops) ... LOI XE: Xe không ở FOLLOW_LINE hoặc trạng thái né hợp lệ ; STATE= {'ticket': '2', 'held': False, 'quiet': False, 'fault': False, 'mode': 13, 'l': 0, 'r': 0}
+ok
+test_synthetic_colors_and_invalid_shape (test_ghep_tram.DetectorTest.test_synthetic_colors_and_invalid_shape) ... ok
+test_explicit_zero_only_no_auto_home (test_goc_z_dat_tay.TestGocTay.test_explicit_zero_only_no_auto_home) ... ok
+test_original_angles_and_fault (test_goc_z_dat_tay.TestGocTay.test_original_angles_and_fault) ... ok
+test_scan_cannot_redefine_unknown_zero (test_goc_z_dat_tay.TestGocTay.test_scan_cannot_redefine_unknown_zero) ... ok
+test_web_auto (test_he_thong.TestE2E.test_web_auto) ... Dang nap model nhan dien...
+Dang mo camera USB...
+CHUYEN: ('SAN_SANG', None, '')
+CHUYEN: ('DANG_DI', 'tram_01', '')
+CHUYEN: ('DANG_CAMERA', 'tram_01', '')
+CHUYEN: ('DANG_DI', 'tram_02', '')
+CHUYEN: ('DANG_CAMERA', 'tram_02', '')
+CHUYEN: ('DANG_DI', 'tram_03', '')
+CHUYEN: ('DANG_CAMERA', 'tram_03', '')
+CHUYEN: ('DANG_DI', 'tram_04', '')
+CHUYEN: ('DANG_CAMERA', 'tram_04', '')
+CHUYEN: ('DANG_DI', 'tram_05', '')
+CHUYEN: ('DANG_CAMERA', 'tram_05', '')
+CHUYEN: ('DANG_DI', 'tram_06', '')
+CHUYEN: ('DANG_CAMERA', 'tram_06', '')
+CHUYEN: ('DANG_DI_END', None, '')
+CHUYEN: ('SAN_SANG', None, '')
+ok
+test_timeout_restart_ack (test_outbox.TestOutbox.test_timeout_restart_ack) ... ok
+test_current_floor_and_cap (test_pwm_xe_moi.TestPWMXeMoi.test_current_floor_and_cap) ... ok
+test_reject_old_and_invalid_speeds (test_pwm_xe_moi.TestPWMXeMoi.test_reject_old_and_invalid_speeds) ... ok
+test_explicit_new_run_pulses_reset_with_boot_pin_released (test_serial_khoi_dong.SerialStartupTest.test_explicit_new_run_pulses_reset_with_boot_pin_released) ... ok
+test_firmware_fault_cause_reaches_controller (test_serial_khoi_dong.SerialStartupTest.test_firmware_fault_cause_reaches_controller) ... ok
+test_fragmented_lines_keep_abort_reason_and_state (test_serial_khoi_dong.SerialStartupTest.test_fragmented_lines_keep_abort_reason_and_state) ... ok
+test_partial_line_does_not_access_unassigned_variable (test_serial_khoi_dong.SerialStartupTest.test_partial_line_does_not_access_unassigned_variable) ... ok
+test_status_connection_does_not_reset_board (test_serial_khoi_dong.SerialStartupTest.test_status_connection_does_not_reset_board) ... ok
+test_one_side_is_not_station (test_vach_rong.WideMarkerTest.test_one_side_is_not_station) ... ok
+test_red_and_blue_pairs_across_wide_black_line (test_vach_rong.WideMarkerTest.test_red_and_blue_pairs_across_wide_black_line) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 50.325s
+
+OK

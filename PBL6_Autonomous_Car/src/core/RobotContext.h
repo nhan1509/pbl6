@@ -1,9 +1,11 @@
 #pragma once
 #include "Config.h"
 #include "RobotTypes.h"
+#include "core/PiControlState.h"
 
 namespace pbl6 {
 struct RobotContext {
+  PiControlState pi; // Added integration state; original wheel/sonar fields unchanged.
   int baseSpeed = config::DEFAULT_BASE_SPEED;
   Sensors stable = {false, false, false};
   Sensors rawPrev = {false, false, false};

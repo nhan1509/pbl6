@@ -1,0 +1,325 @@
+{
+  "giu_nguyen": [
+    {
+      "file": ".gitignore",
+      "sha256_goc": "de1499da5b74799493662ad929a6ccd79aeb446b7bb0eb515d5eaf636d95feb4",
+      "sha256_ghep": "de1499da5b74799493662ad929a6ccd79aeb446b7bb0eb515d5eaf636d95feb4"
+    },
+    {
+      "file": "docs/ARCHITECTURE.md",
+      "sha256_goc": "56ba4b72b09dd72bd52e35d194e924af072c32af21cf319ef72b5ca0fe6f5db9",
+      "sha256_ghep": "56ba4b72b09dd72bd52e35d194e924af072c32af21cf319ef72b5ca0fe6f5db9"
+    },
+    {
+      "file": "docs/FILE_CHANGES.md",
+      "sha256_goc": "d2daf1b5dcf5e179ac1c0feee5e18789544a5394bb27f33db800e31215bc6124",
+      "sha256_ghep": "d2daf1b5dcf5e179ac1c0feee5e18789544a5394bb27f33db800e31215bc6124"
+    },
+    {
+      "file": "docs/FUNCTION_MAP.md",
+      "sha256_goc": "584cd7222998b225fdffd1df756b98f33920adb9e859d9c7d5a39c81478a1840",
+      "sha256_ghep": "584cd7222998b225fdffd1df756b98f33920adb9e859d9c7d5a39c81478a1840"
+    },
+    {
+      "file": "docs/HARDWARE.md",
+      "sha256_goc": "7249cf1a17d78de5ccec6723429bbe2213e5dc352f8d4c293032b5638fc83ced",
+      "sha256_ghep": "7249cf1a17d78de5ccec6723429bbe2213e5dc352f8d4c293032b5638fc83ced"
+    },
+    {
+      "file": "docs/SERIAL_PROTOCOL.md",
+      "sha256_goc": "dd3f6dbdadf0bdc002648e14e92c49f5af62291456bf19b0cf80ee15f1d9e121",
+      "sha256_ghep": "dd3f6dbdadf0bdc002648e14e92c49f5af62291456bf19b0cf80ee15f1d9e121"
+    },
+    {
+      "file": "docs/STATE_MACHINE.md",
+      "sha256_goc": "3f15d9e267bcb51adbd3e6d61fcca1bf8bdf2296e4d5adb044e33b18c541de77",
+      "sha256_ghep": "3f15d9e267bcb51adbd3e6d61fcca1bf8bdf2296e4d5adb044e33b18c541de77"
+    },
+    {
+      "file": "docs/VALIDATION.md",
+      "sha256_goc": "4554fbb796c6b00318a9d3a782495346277d6622b14b4e558592dfa1d1daf1b5",
+      "sha256_ghep": "4554fbb796c6b00318a9d3a782495346277d6622b14b4e558592dfa1d1daf1b5"
+    },
+    {
+      "file": "include/Config.h",
+      "sha256_goc": "a2e6e9d7a80b67ae2673aaf402f583c0274c3695858236b9f0ac0a114d0190b7",
+      "sha256_ghep": "a2e6e9d7a80b67ae2673aaf402f583c0274c3695858236b9f0ac0a114d0190b7"
+    },
+    {
+      "file": "include/PinConfig.h",
+      "sha256_goc": "99e056791d96962efa27a186caaad60fd7d05028990fb583ae522bb444cde254",
+      "sha256_ghep": "99e056791d96962efa27a186caaad60fd7d05028990fb583ae522bb444cde254"
+    },
+    {
+      "file": "include/RobotTypes.h",
+      "sha256_goc": "7c8660fad22695c6852ead4611ac55e87c4bc9be7fb4588c862959796393e3a2",
+      "sha256_ghep": "7c8660fad22695c6852ead4611ac55e87c4bc9be7fb4588c862959796393e3a2"
+    },
+    {
+      "file": "src/app/RobotStateMachine.cpp",
+      "sha256_goc": "27ef83d6ea57a22462dcf6668d025eb4b5492defac0872c46df41eca8dcda06b",
+      "sha256_ghep": "27ef83d6ea57a22462dcf6668d025eb4b5492defac0872c46df41eca8dcda06b"
+    },
+    {
+      "file": "src/app/RobotStateMachine.h",
+      "sha256_goc": "22e65234c933dfa9c1316b79b9c144decc9b8d2eb873496e5ac87e98481627a4",
+      "sha256_ghep": "22e65234c933dfa9c1316b79b9c144decc9b8d2eb873496e5ac87e98481627a4"
+    },
+    {
+      "file": "src/communication/Logger.cpp",
+      "sha256_goc": "32b804e541e891ecbd5e027d3076db5b620a1ed87d406b98663769cbea8d9ae6",
+      "sha256_ghep": "32b804e541e891ecbd5e027d3076db5b620a1ed87d406b98663769cbea8d9ae6"
+    },
+    {
+      "file": "src/communication/Logger.h",
+      "sha256_goc": "e65b79bf2d81553ae2e54fa131fe5b0f628710eb8469f474f725020f36bf10f0",
+      "sha256_ghep": "e65b79bf2d81553ae2e54fa131fe5b0f628710eb8469f474f725020f36bf10f0"
+    },
+    {
+      "file": "src/communication/Telemetry.cpp",
+      "sha256_goc": "cd8add0c17eaf32f0aca7d648a8f036355d1a1294a3726ef826a31c825636a77",
+      "sha256_ghep": "cd8add0c17eaf32f0aca7d648a8f036355d1a1294a3726ef826a31c825636a77"
+    },
+    {
+      "file": "src/communication/Telemetry.h",
+      "sha256_goc": "0562d2191978c9b333957804077a09c34a5035ea18ff4c8e3ba2f38292a92ffe",
+      "sha256_ghep": "0562d2191978c9b333957804077a09c34a5035ea18ff4c8e3ba2f38292a92ffe"
+    },
+    {
+      "file": "src/control/LineController.cpp",
+      "sha256_goc": "9982b8e96aa6952629ad602607d7e2bfcf4e7d53f7287f507195f05497f35584",
+      "sha256_ghep": "9982b8e96aa6952629ad602607d7e2bfcf4e7d53f7287f507195f05497f35584"
+    },
+    {
+      "file": "src/control/LineController.h",
+      "sha256_goc": "d0bc92136b87e4b8c892195f8ffdc7d993283d07bb39c5aec76b383207722298",
+      "sha256_ghep": "d0bc92136b87e4b8c892195f8ffdc7d993283d07bb39c5aec76b383207722298"
+    },
+    {
+      "file": "src/control/MotionController.cpp",
+      "sha256_goc": "4358aad1b42a0746a395e4e5784e0b66a415c9eb7291094bcc9ee5e59dbc8fff",
+      "sha256_ghep": "4358aad1b42a0746a395e4e5784e0b66a415c9eb7291094bcc9ee5e59dbc8fff"
+    },
+    {
+      "file": "src/control/MotionController.h",
+      "sha256_goc": "43b5e718270e82722fa56dd5a6cb5fff935bfc9b1f7f42c7a107155417bde2b7",
+      "sha256_ghep": "43b5e718270e82722fa56dd5a6cb5fff935bfc9b1f7f42c7a107155417bde2b7"
+    },
+    {
+      "file": "src/control/ObstacleAvoidance.cpp",
+      "sha256_goc": "f9ac2076a021d35ce5be9b1c2e8d56dcd6232b0229e83708b53f913c7c1eeb9b",
+      "sha256_ghep": "f9ac2076a021d35ce5be9b1c2e8d56dcd6232b0229e83708b53f913c7c1eeb9b"
+    },
+    {
+      "file": "src/control/ObstacleAvoidance.h",
+      "sha256_goc": "3066eb824fcbfdeaacf16a37f19b728054cef80415709dbe8f1ab4c719ded3d7",
+      "sha256_ghep": "3066eb824fcbfdeaacf16a37f19b728054cef80415709dbe8f1ab4c719ded3d7"
+    },
+    {
+      "file": "src/core/RobotContext.cpp",
+      "sha256_goc": "fdf8011acf01861d49e4d644eddf66f6ea4325322da1b23dc5799aca83b0cda6",
+      "sha256_ghep": "fdf8011acf01861d49e4d644eddf66f6ea4325322da1b23dc5799aca83b0cda6"
+    },
+    {
+      "file": "src/core/Scheduler.cpp",
+      "sha256_goc": "22b2520943fb6011508fd0c9f50e08f8513fb45f09ef0f008426668cf7cd09a8",
+      "sha256_ghep": "22b2520943fb6011508fd0c9f50e08f8513fb45f09ef0f008426668cf7cd09a8"
+    },
+    {
+      "file": "src/core/Scheduler.h",
+      "sha256_goc": "a1c75f72bee2eb7c35a2f2514d057ea40dd790cdab3f4b57b82213e82637e2ab",
+      "sha256_ghep": "a1c75f72bee2eb7c35a2f2514d057ea40dd790cdab3f4b57b82213e82637e2ab"
+    },
+    {
+      "file": "src/drivers/EncoderDriver.cpp",
+      "sha256_goc": "666753a315b03f42a12a09f8eadaa66bf724cf6b11c8764c237df90ef571f746",
+      "sha256_ghep": "666753a315b03f42a12a09f8eadaa66bf724cf6b11c8764c237df90ef571f746"
+    },
+    {
+      "file": "src/drivers/EncoderDriver.h",
+      "sha256_goc": "2c27638a551e0d0bbfa116b983094bb3582b972f10cd405ff952a12352e9ff8c",
+      "sha256_ghep": "2c27638a551e0d0bbfa116b983094bb3582b972f10cd405ff952a12352e9ff8c"
+    },
+    {
+      "file": "src/drivers/LineSensor.cpp",
+      "sha256_goc": "fee5f060c98990b907fa837171c8a298cb311fdc936ca1060930f251f1df8a08",
+      "sha256_ghep": "fee5f060c98990b907fa837171c8a298cb311fdc936ca1060930f251f1df8a08"
+    },
+    {
+      "file": "src/drivers/LineSensor.h",
+      "sha256_goc": "56fd4370a825d58b259f0861f3738a580b89c859a34578986e061349e4fbc738",
+      "sha256_ghep": "56fd4370a825d58b259f0861f3738a580b89c859a34578986e061349e4fbc738"
+    },
+    {
+      "file": "src/drivers/MotorDriver.h",
+      "sha256_goc": "b05c4626a0a22ad15ce31cc20d9702d342d42f2c47829fb67e8d8a4a91b7dfe1",
+      "sha256_ghep": "b05c4626a0a22ad15ce31cc20d9702d342d42f2c47829fb67e8d8a4a91b7dfe1"
+    },
+    {
+      "file": "src/drivers/UltrasonicSensor.cpp",
+      "sha256_goc": "dcd0b0313a35ab9f55dc2c1619c13ea47da7d985c58e00cd66d3ccb695b5e937",
+      "sha256_ghep": "dcd0b0313a35ab9f55dc2c1619c13ea47da7d985c58e00cd66d3ccb695b5e937"
+    },
+    {
+      "file": "src/drivers/UltrasonicSensor.h",
+      "sha256_goc": "e925defcf8f184d76a43286ab6c82dba7ec481b59dfb10ff32d2221a7e1fdb55",
+      "sha256_ghep": "e925defcf8f184d76a43286ab6c82dba7ec481b59dfb10ff32d2221a7e1fdb55"
+    },
+    {
+      "file": "src/main.cpp",
+      "sha256_goc": "ae8625417c6d022e25c358f0056c6784d6f7914b962d7b707855cd836078529d",
+      "sha256_ghep": "ae8625417c6d022e25c358f0056c6784d6f7914b962d7b707855cd836078529d"
+    },
+    {
+      "file": "src/safety/EncoderMonitor.cpp",
+      "sha256_goc": "aa6d6e696e01babe9bf533e648cf53fba0d9ede82b7a62168940a72bbd2537df",
+      "sha256_ghep": "aa6d6e696e01babe9bf533e648cf53fba0d9ede82b7a62168940a72bbd2537df"
+    },
+    {
+      "file": "src/safety/EncoderMonitor.h",
+      "sha256_goc": "f0e89696a37866f29a52e1d7d44fb1f896f5f4a1b284a9b069b33252be3c4c82",
+      "sha256_ghep": "f0e89696a37866f29a52e1d7d44fb1f896f5f4a1b284a9b069b33252be3c4c82"
+    },
+    {
+      "file": "src/safety/SafetyManager.cpp",
+      "sha256_goc": "179b49fdde4d1823e2d58bbd0e1f0dad4d235525b4ad9b32e5cf64f309262321",
+      "sha256_ghep": "179b49fdde4d1823e2d58bbd0e1f0dad4d235525b4ad9b32e5cf64f309262321"
+    },
+    {
+      "file": "src/safety/SafetyManager.h",
+      "sha256_goc": "bd9d9dd1e88aa5fc258a056501bf375faf1ee3593cb61be1a9aee85cb790f968",
+      "sha256_ghep": "bd9d9dd1e88aa5fc258a056501bf375faf1ee3593cb61be1a9aee85cb790f968"
+    },
+    {
+      "file": "test/fixtures/OriginalFirmware.h",
+      "sha256_goc": "169e86f1afd322f1a32c895e4cceaaaaab4a44d0af36468b5ac2da7ab066c4e2",
+      "sha256_ghep": "169e86f1afd322f1a32c895e4cceaaaaab4a44d0af36468b5ac2da7ab066c4e2"
+    },
+    {
+      "file": "test/fixtures/RobotTypes.h",
+      "sha256_goc": "0bb8909c21b23d66a1bf328b013b03876b43c4fe2926dea47e06accc97414b03",
+      "sha256_ghep": "0bb8909c21b23d66a1bf328b013b03876b43c4fe2926dea47e06accc97414b03"
+    },
+    {
+      "file": "test/run_host_tests.ps1",
+      "sha256_goc": "5c3646fd0020cf4152790af01c0f2d5bbd1c5871868e31f5966491cc22299657",
+      "sha256_ghep": "5c3646fd0020cf4152790af01c0f2d5bbd1c5871868e31f5966491cc22299657"
+    },
+    {
+      "file": "test/support/Arduino.h",
+      "sha256_goc": "c4ec2f5bb5315ba6b6d67af3f19893243cb1cca7ff8a4f76105c8c69c33670dc",
+      "sha256_ghep": "c4ec2f5bb5315ba6b6d67af3f19893243cb1cca7ff8a4f76105c8c69c33670dc"
+    },
+    {
+      "file": "test/support/ControllerRegression.cpp",
+      "sha256_goc": "31fe81699062737f7a4cc72c9a82d7a1220470752b5080373e8f6f23a3bf5f9a",
+      "sha256_ghep": "31fe81699062737f7a4cc72c9a82d7a1220470752b5080373e8f6f23a3bf5f9a"
+    },
+    {
+      "file": "test/support/EncoderRegression.cpp",
+      "sha256_goc": "3e4b6805ac9fd78da77e5c4c36f1c33021ff1b5a957e49910faee559ff178078",
+      "sha256_ghep": "3e4b6805ac9fd78da77e5c4c36f1c33021ff1b5a957e49910faee559ff178078"
+    },
+    {
+      "file": "test/support/LegacyAdapter.h",
+      "sha256_goc": "1837e5ebe67717543e012ad3e82ae59356bd3571520df3bccbb70ae3e7916d8e",
+      "sha256_ghep": "1837e5ebe67717543e012ad3e82ae59356bd3571520df3bccbb70ae3e7916d8e"
+    },
+    {
+      "file": "test/support/TraceFixture.cpp",
+      "sha256_goc": "e486d2255bdd5dc54a5742fa7b4e9f2c946d7194ac67a1d6a0bb252b9f4bd25e",
+      "sha256_ghep": "e486d2255bdd5dc54a5742fa7b4e9f2c946d7194ac67a1d6a0bb252b9f4bd25e"
+    },
+    {
+      "file": "test/support/firmware_link.cpp",
+      "sha256_goc": "28eed694d89e5973a4d14b4f6411e594b0b0896aad955628cd67a96079cc1f45",
+      "sha256_ghep": "28eed694d89e5973a4d14b4f6411e594b0b0896aad955628cd67a96079cc1f45"
+    },
+    {
+      "file": "test/support/parity_trace.cpp",
+      "sha256_goc": "4352d1b89e9e1f9d876913b90a50a4071f26fa28e56b0eeb3029f5ff9c55e68f",
+      "sha256_ghep": "4352d1b89e9e1f9d876913b90a50a4071f26fa28e56b0eeb3029f5ff9c55e68f"
+    },
+    {
+      "file": "test/support/refactor-manifest.json",
+      "sha256_goc": "786ac69588abfa55f84ba5a3c9108d9aad2385282a4dce3d34e77b90c6524752",
+      "sha256_ghep": "786ac69588abfa55f84ba5a3c9108d9aad2385282a4dce3d34e77b90c6524752"
+    },
+    {
+      "file": "test/test_encoder/test_main.cpp",
+      "sha256_goc": "be1d698f3da85d718226a65cb3727179c09c32222c652939a70bcfbf4ea9229b",
+      "sha256_ghep": "be1d698f3da85d718226a65cb3727179c09c32222c652939a70bcfbf4ea9229b"
+    },
+    {
+      "file": "test/test_line/test_main.cpp",
+      "sha256_goc": "c01c1b5e0c7152cc194366920e3cf769627757f78a322ca479a3c2720286f87b",
+      "sha256_ghep": "c01c1b5e0c7152cc194366920e3cf769627757f78a322ca479a3c2720286f87b"
+    },
+    {
+      "file": "test/test_motor_pwm/test_main.cpp",
+      "sha256_goc": "7a34efdfa298baa51895e65befe01ab07fa56e9b6af2850fa1c67a15302c5ad5",
+      "sha256_ghep": "7a34efdfa298baa51895e65befe01ab07fa56e9b6af2850fa1c67a15302c5ad5"
+    },
+    {
+      "file": "test/test_safety/test_main.cpp",
+      "sha256_goc": "d5f46121102a1e8b4e5889d7cd448b3c78b3dffec7b8b4e3b750284cda95620c",
+      "sha256_ghep": "d5f46121102a1e8b4e5889d7cd448b3c78b3dffec7b8b4e3b750284cda95620c"
+    },
+    {
+      "file": "test/test_sonar/test_main.cpp",
+      "sha256_goc": "b0c4be04486e809a4df839f99601d928231c2fff603af80e8f77bbc2a9f61c8e",
+      "sha256_ghep": "b0c4be04486e809a4df839f99601d928231c2fff603af80e8f77bbc2a9f61c8e"
+    }
+  ],
+  "da_sua": [
+    {
+      "file": "README.md",
+      "sha256_goc": "6ade958e5866c65780ca4cc1d536dbac228d72a39c777f485c6e4f5532ab9391",
+      "sha256_ghep": "8479f0fcc3beb21d7c45848be8074ef90e84db7afea75887188b7168d4c99d41"
+    },
+    {
+      "file": "platformio.ini",
+      "sha256_goc": "637ca3c458c88394b3e1716eec7fb6ee1b8f452b077a44ca6ae5ec13fd01d650",
+      "sha256_ghep": "0fc8a997210a05e3d86ae496bfae5f627b73d3cc150818d20e4e30e0b0855d2a"
+    },
+    {
+      "file": "src/app/RobotApp.cpp",
+      "sha256_goc": "bf515b27e6f699c558cb3bf1331a77bfbc663df57d73339fec54cba6355f0b1c",
+      "sha256_ghep": "54002326a4d51b4297758464f26643e610db76475afc01faad435ce83b8f98a8"
+    },
+    {
+      "file": "src/app/RobotApp.h",
+      "sha256_goc": "81024ee0951a3f3fcc06fd0c24a05d4e5486218f5817676a60b82a34fe3cd7b4",
+      "sha256_ghep": "47d7f3c4a55fb93252398cae2656b5030bf6569ec6c7db4b1f0b2f96e2cc15d4"
+    },
+    {
+      "file": "src/communication/SerialCommand.cpp",
+      "sha256_goc": "1a6eaef71967959f342203a3a294b7c9a64c259403c12af2872806d2218acf8b",
+      "sha256_ghep": "a22d2cd134949852cdd856c770b2420738d6ba743ede0d23db0cfc713337ef6a"
+    },
+    {
+      "file": "src/communication/SerialCommand.h",
+      "sha256_goc": "907180257733f513a12cd7033ab40e817bdc7d3d8748b591b6f60191f5bbf90c",
+      "sha256_ghep": "ed70d3544541b2d3ca53d6b1ba2b608eb4da7e5db3f18000a47416c769bf0aed"
+    },
+    {
+      "file": "src/core/RobotContext.h",
+      "sha256_goc": "22c907561424cea8db43361bbacc45a0b44024781aa2622255adac47201ce2de",
+      "sha256_ghep": "499f6baaf34db443f5f0869e1fe70fff8564791a7fb4fd1a521319a40e837d38"
+    },
+    {
+      "file": "src/drivers/MotorDriver.cpp",
+      "sha256_goc": "091824c1ff78d9159039ba90ea31963ab87ee666d843cbebcf5ed90b8f1cf0d7",
+      "sha256_ghep": "6935e1fd10b8183db7b4f22de150c95a26a693a7a9a85c6c683a0e3bd8497d20"
+    }
+  ],
+  "them_moi": [
+    "docs/GHEP_VOI_PI.md",
+    "src/communication/PiControl.cpp",
+    "src/communication/PiControl.h",
+    "src/core/PiControlState.h",
+    "test/run_host_tests.py",
+    "test/test_pi_integration/test_main.cpp"
+  ],
+  "da_xoa": []
+}

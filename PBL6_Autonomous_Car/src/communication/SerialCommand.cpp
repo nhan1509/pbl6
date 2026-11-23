@@ -24,6 +24,9 @@ bool SerialCommand::isNumber(const String &s) {
 
 void SerialCommand::handleCommand(String cmd) {
   cmd.trim(); cmd.toUpperCase();
+  if(actions_.piCommandsOnly() && !(cmd=="S") && !(cmd=="M") && !(cmd=="D") && !(cmd=="E")) {
+    logger_.logMessage("LOCKED", "PI_MODE: use Pi RUN/HOLD; legacy drive disabled");return;
+  }
   if (cmd == "S" || cmd == "M") actions_.commandStop();
   else if (cmd == "A") actions_.commandAuto();
   else if (cmd == "D") telemetry_.printDebugSnapshot();
@@ -40,7 +43,7 @@ void SerialCommand::pollSerialCommands() {
 
   auto dispatch = [&]() {
     if (pollSerialCommands_overflow) logger_.logMessage("COMMAND", "COMMAND_TOO_LONG");
-    else if (pollSerialCommands_length) { pollSerialCommands_buffer[pollSerialCommands_length] = '\0'; handleCommand(String(pollSerialCommands_buffer)); }
+    else if (pollSerialCommands_length) { pollSerialCommands_buffer[pollSerialCommands_length] = '\0'; if(!actions_.commandPi(pollSerialCommands_buffer)) handleCommand(String(pollSerialCommands_buffer)); }
     pollSerialCommands_length = 0; pollSerialCommands_overflow = false;
   };
   // Bounded parsing; never wait synchronously for a newline.

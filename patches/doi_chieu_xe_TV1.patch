@@ -1,0 +1,56 @@
+--- goc/esp32_line_3sensor_ultrasonic_avoid/esp32_line_3sensor_ultrasonic_avoid.ino
++++ ghep/esp32_line_3sensor_ultrasonic_avoid/esp32_line_3sensor_ultrasonic_avoid.ino
+@@ -3,6 +3,7 @@
+ #include <math.h>
+ #include <string.h>
+ #include "RobotTypes.h"
++#include "giao_tiep_pi.h"
+ 
+ // =====================================================
+ // ESP32 CORE 3.x
+@@ -409,6 +410,14 @@
+ }
+ 
+ void applyMotorPWM(int left, int right) {
++  // Cửa chặn cuối: mọi nhánh điều khiển đều phải qua đây.
++  if (PI_CONTROL_ENABLED) {
++    if (piHeld || piFault) left = right = 0;
++    else {
++      left = constrain(left, -piSpeedCap, piSpeedCap);
++      right = constrain(right, -piSpeedCap, piSpeedCap);
++    }
++  }
+   left = constrain(left, -255, 255);
+   right = constrain(right, -255, 255);
+   setMotor(IN1, IN2, ENA, left);
+@@ -1561,7 +1570,10 @@
+ 
+ // Keep the public control() entry point for loop/tests. Monitoring follows ALL
+ // early-return branches from updateControl, so a newly requested stop wins.
++#include "giao_tiep_pi_impl.h"
++
+ void control() {
++  if (piBeforeControl()) return;
+   updateControl();
+   if (mode != MANUAL && mode != ABORTED) {
+     checkEncoderStall(millis());
+@@ -1615,6 +1627,10 @@
+ void handleCommand(String cmd) {
+   cmd.trim();
+   cmd.toUpperCase();
++  if (PI_CONTROL_ENABLED && !piInternal && !(cmd == "D") && !(cmd == "E")) {
++    logMessage("PI_MODE", "Legacy movement disabled; use Pi protocol. E-stop is hardware.");
++    return;
++  }
+ 
+   if (cmd == "S" || cmd == "M") {
+     setMode(MANUAL, "STOP_COMMAND");
+@@ -1739,7 +1755,7 @@
+   static uint32_t lastByteAt = 0;
+   auto dispatch = [&]() {
+     if (overflow) logMessage("COMMAND", "COMMAND_TOO_LONG");
+-    else if (length) { buffer[length] = '\0'; handleCommand(String(buffer)); }
++    else if (length) { buffer[length] = '\0'; if (!piHandle(buffer)) handleCommand(String(buffer)); }
+     length = 0; overflow = false;
+   };
+   // Bounded parsing; never wait synchronously for a newline.

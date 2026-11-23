@@ -13,6 +13,7 @@
 #include "safety/EncoderMonitor.h"
 #include "communication/SerialCommand.h"
 #include "core/Scheduler.h"
+#include "communication/PiControl.h"
 
 namespace pbl6 {
 class RobotApp final : public CommandActions {
@@ -22,6 +23,8 @@ public:
   RobotApp& operator=(const RobotApp&) = delete;
   void updateControl();
   void control();
+  bool commandPi(char* line) override { return pi_.handle(line); }
+  bool piCommandsOnly() const override { return ctx_.pi.enabled; }
   void commandStop();
   void commandAuto();
   void commandZero();
@@ -61,6 +64,7 @@ private:
   ObstacleAvoidance avoidance_;
   Telemetry telemetry_;
   EncoderMonitor monitor_;
+  PiControl pi_;
   SerialCommand serial_;
   Scheduler scheduler_;
 };

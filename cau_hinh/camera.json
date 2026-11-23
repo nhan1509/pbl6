@@ -1,0 +1,30 @@
+{
+  "mo_phong": false,
+  "phan_cung_da_xac_nhan": false,
+  "server": "http://192.168.137.1:8080",
+  "serial": "/dev/serial/by-id/usb-FIREPHX_USB_SER_FX2348N-if00",
+  "model": "mo_hinh/yolo26.onnx",
+  "z_max_mm": 20,
+  "pan_min": 30,
+  "pan_max": 150,
+  "tilt_min": 60,
+  "tilt_max": 120,
+  "on_dinh_s": 1.5,
+  "quet": {
+    "pan_phai": 150,
+    "pan_trai": 30,
+    "tu_the_ve": {
+      "z": 0,
+      "pan": 90,
+      "tilt": 90
+    },
+    "z_mac_dinh": 0,
+    "tilt": 90
+  },
+  "camera_usb": {
+    "index": "/dev/v4l/by-id/usb-Jieli_Technology_USB_Composite_Device-video-index0",
+    "width": 640,
+    "height": 480
+  },
+  "cho_di_tiep_khi_loi_ai": false
+}

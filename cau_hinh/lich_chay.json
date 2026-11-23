@@ -1,0 +1,18 @@
+{
+  "bat": false,
+  "mui_gio": "Asia/Ho_Chi_Minh",
+  "lich": [
+    {
+      "id": "buoi_sang",
+      "gio": "08:00",
+      "tram": [
+        "tram_01",
+        "tram_02",
+        "tram_03",
+        "tram_04",
+        "tram_05",
+        "tram_06"
+      ]
+    }
+  ]
+}

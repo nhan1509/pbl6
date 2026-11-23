@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+du_lieu*/
+mo_hinh/*.onnx
+.env
+
+xe_token.txt
+.venv_server/
+.pio/
+log_chay_full.txt

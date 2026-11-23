@@ -1,0 +1,821 @@
+{
+  "ban_cap_nhat": "Ghep ZIP xe module moi; so voi ban tich hop truoc do",
+  "giu_nguyen": [
+    {
+      "file": ".gitignore",
+      "sha256": "a289c4c81855f074904546ded04abcb99f7cb7b8c94a9f2bc04df7523247312a"
+    },
+    {
+      "file": "00_DOC_TRUOC_BAN_DO_CODE.md",
+      "sha256": "33605ddb39519dbcad3443a5badd3842ae9e2cc149a82e8747c520edfa93adb0"
+    },
+    {
+      "file": "BAN_CHINH_KHONG_CONG_TAC.md",
+      "sha256": "66266da0b10325b2ff9943769d7bb5fd8f908bc4a91126deea76aae0e1c047b0"
+    },
+    {
+      "file": "BAT_DAU_TRIEN_KHAI.md",
+      "sha256": "8e080b5b20bbb4b31e9a2ba9872b4b5518db5563424d172566b14070d86e4684"
+    },
+    {
+      "file": "CAMERA_CSI_TRAM_USB_LA.md",
+      "sha256": "56c597a139de94ba6d467a5535443409509e13c643b5c02fcfb4bfdcff446eb3"
+    },
+    {
+      "file": "CAP_NHAT_ULN2003.md",
+      "sha256": "8a73689a2b15f772b23fdfed3f6a4d55143ea34ad5ba1f2ef3801da68b10df67"
+    },
+    {
+      "file": "CHAY_CA_CUM_TRUC.md",
+      "sha256": "dd419082b196a9ee0ee66b831ec96d9293d5b5d2c631f3aee946b82929739815"
+    },
+    {
+      "file": "CHAY_THU_WEBCAM_USB.md",
+      "sha256": "ab6298737e19d47f6f17fa075f1507d586fdb08a3f27ca2a6a35839651353e8e"
+    },
+    {
+      "file": "HIEU_CHUAN_Z_DE_NHAT.md",
+      "sha256": "f68b7f8ae0b16edffb2872bc6c0782a202b8f58a70631fccdb8040e57c5869ce"
+    },
+    {
+      "file": "HUONG_DAN_PHAN_CUNG.md",
+      "sha256": "815e1539531cd68c7bb136628f768c099cd36e8b1f5c68b443292791c830a6cc"
+    },
+    {
+      "file": "HUONG_DAN_SUA_UNO_ULN2003.md",
+      "sha256": "70136de3d1e99e69ae5c73c73bc3892d9dcb6fe5f46fec9c13708a8100c6c727"
+    },
+    {
+      "file": "KHONG_DUNG_ESTOP.md",
+      "sha256": "7b5efc80e97fb0faf5ac6e858b97d1f5c1cd0be9314c1c2ba1e1b3fbe136a9d5"
+    },
+    {
+      "file": "KIEM_CHUNG.md",
+      "sha256": "5c234040d0ecb84fb066c50bb1c543ae2548af9e00de8afe4a5339cc1d353548"
+    },
+    {
+      "file": "KIEM_CHUNG_TICH_HOP.md",
+      "sha256": "054cc5e31483b5be474dba8fb53422274316708ff6cfe4256ba10a8e8ccd41be"
+    },
+    {
+      "file": "KIEM_CHUNG_ULN2003.md",
+      "sha256": "973ec73055d5c3a3b75bb85b13bd65255232a4e275db7f4b8a4350609cf656eb"
+    },
+    {
+      "file": "README_CAMERA_GOC.md",
+      "sha256": "0fa162b0c6e24cae48f2df7c851c3fd9be24c1d10df075bd4453ffacd0c22203"
+    },
+    {
+      "file": "SUA_CHUC_NANG_O_DAU.md",
+      "sha256": "c4ae420a5ddae016dbd94560e4b58322796678dc8854ede1d4dd3fe29f89dcad"
+    },
+    {
+      "file": "THAY_DOI_CODE_TV1.md",
+      "sha256": "05829f19912170aeae78fd032dc14a1e0e45e10018072c687c3a6ec1e609361b"
+    },
+    {
+      "file": "THAY_DOI_SO_VOI_ZIP.md",
+      "sha256": "08c0249d988ef4a512414032b4ec9bf34042581531cc5740767a5c1fdd53a6d6"
+    },
+    {
+      "file": "arduino/dieu_khien_he_thong/PHAN_XE.md",
+      "sha256": "e9fb8f54e65cc78ecf4aa3c5f654d8c677ada34eacf9a99c6d3978a73a29e97b"
+    },
+    {
+      "file": "arduino/dieu_khien_he_thong/chan_va_gioi_han.h",
+      "sha256": "2c7785da424c9bcf8bbf4fbcd0b47fb78cf0db1bd36aeb409b813b6d82ee2fe4"
+    },
+    {
+      "file": "arduino/dieu_khien_he_thong/dieu_khien_he_thong.ino",
+      "sha256": "a7319621322af8f6a2fdbc7d561994cdb7e7eac1d38832eaa9956de4a6721084"
+    },
+    {
+      "file": "arduino/dieu_khien_he_thong/dong_co_xe.h",
+      "sha256": "c45c674d1e2058cca49bfcce55aef28c25528831e567244449da10a17368ed1b"
+    },
+    {
+      "file": "arduino/dieu_khien_he_thong/dong_co_z.cpp",
+      "sha256": "2f7e44c134c8c31bb399f541003280d42ff1417a288cf88af08e677a794af264"
+    },
+    {
+      "file": "arduino/dieu_khien_he_thong/dong_co_z.h",
+      "sha256": "4696b4dc9b9b3156c1a9c92c206702d9deff0a537a39bffa2dd5606b656d3f4b"
+    },
+    {
+      "file": "arduino/dieu_khien_he_thong/phan_camera.cpp",
+      "sha256": "a7dd39569c3b179649da7664339d63a47018fe4e197e8b63eb0b52d78d9d3b04"
+    },
+    {
+      "file": "arduino/dieu_khien_he_thong/phan_camera.h",
+      "sha256": "3e731d872200f678ee4eb715a95956e4eaf99df8006db5d45b6f2e8d98b95c97"
+    },
+    {
+      "file": "arduino/dieu_khien_tay_cum/platformio.ini",
+      "sha256": "4f7d73de508cb5ca376fab34bccf41da7609489f9c86b8fcea077ac94a8be5a1"
+    },
+    {
+      "file": "arduino/dieu_khien_tay_cum/src/main.cpp",
+      "sha256": "a188f3554f48b2c50daa5e88548be3fde418c3c09b246894f0c720a740688f98"
+    },
+    {
+      "file": "cau_hinh/camera.json",
+      "sha256": "d52ffe78fdd063734f4595f78dc820121f80f34b7bc606f75fccdf817b899445"
+    },
+    {
+      "file": "cau_hinh/lich_chay.json",
+      "sha256": "4bb11e4622ec20c99fe313ee9768e7b5ff08186df0e8be75383d5f2fb9226fac"
+    },
+    {
+      "file": "cau_hinh/tuyen.json",
+      "sha256": "beaa8bc99048eed0a897152c743c3b7e40a2b344cb6a5e65317f1455c36f39e1"
+    },
+    {
+      "file": "esp32_line_3sensor_ultrasonic_avoid/CONTROL_REVIEW.md",
+      "sha256": "700d773267b868dd173578ad6683bbca928f296cca642b8ea0273cf53e19424c"
+    },
+    {
+      "file": "esp32_line_3sensor_ultrasonic_avoid/ENCODER_MONITOR.md",
+      "sha256": "ae88520d313de517617c382374d3a78b1745939a79874be73c7a908a61f323d3"
+    },
+    {
+      "file": "esp32_line_3sensor_ultrasonic_avoid/RobotTypes.h",
+      "sha256": "0bb8909c21b23d66a1bf328b013b03876b43c4fe2926dea47e06accc97414b03"
+    },
+    {
+      "file": "esp32_line_3sensor_ultrasonic_avoid/SONAR_FILTER_NOTES.md",
+      "sha256": "ae6a9bb6642d32227f451f98d406cc1f612df0466508606f003e0ef57d487494"
+    },
+    {
+      "file": "esp32_line_3sensor_ultrasonic_avoid/esp32_line_3sensor_ultrasonic_avoid.ino",
+      "sha256": "c6c3b73a26895f4f1a1cd19cd4787207f8666cf20b99575a2c8b42821978726f"
+    },
+    {
+      "file": "esp32_line_3sensor_ultrasonic_avoid/giao_tiep_pi.h",
+      "sha256": "9dd2b3cd93bb1bac80f1e4144d4676d758de3d2756291090590efc83d93a9adf"
+    },
+    {
+      "file": "esp32_line_3sensor_ultrasonic_avoid/giao_tiep_pi_impl.h",
+      "sha256": "afba5e96c19e676d2c9c254678d07ecabeb988b5418c6bbf4fff733a7963bd2f"
+    },
+    {
+      "file": "giao_uoc_chung/LUONG_VA_HOP_DONG.md",
+      "sha256": "5febe515e4a849a6c8164b25a8d46b7773e52859addaf137390e2891cfd591ea"
+    },
+    {
+      "file": "kiem_tra/KET_QUA_HOST.txt",
+      "sha256": "ea4d3391b5697adffcf3a5767a49db1c8e3824d544293d201626c824cd1cd630"
+    },
+    {
+      "file": "kiem_tra/test_camera_csi.py",
+      "sha256": "a9afbd17d5383d5cbcee1b88b252261bc746383082f2c76ad6ccf20a90beda41"
+    },
+    {
+      "file": "kiem_tra/test_dieu_phoi.py",
+      "sha256": "7671b9135459fd2f139cd3312bbef526feb6d3381770bd5129a0874ca7918c30"
+    },
+    {
+      "file": "kiem_tra/test_ghep_tram.py",
+      "sha256": "9913a281266d268452ff9f60e7031626e5fb677890c3284ce3f989c9b99b0d0d"
+    },
+    {
+      "file": "kiem_tra/test_goc_z_dat_tay.py",
+      "sha256": "49dbba91ce5c1f5e8b7bc968fb6605b598cb123f2f9e982567a0167b560a0760"
+    },
+    {
+      "file": "kiem_tra/test_he_thong.py",
+      "sha256": "a2f16fe0e938adf2db5c210ecd28e44b587cd6ac8eb12084aed4b64d4c51df68"
+    },
+    {
+      "file": "kiem_tra/test_outbox.py",
+      "sha256": "87bce3371ed2b8f8d7d00678338ff8b5650e4d044113ae934524cfea803b2d3a"
+    },
+    {
+      "file": "kiem_tra_phan_cung/hieu_chuan_z/platformio.ini",
+      "sha256": "1eaee9528318e96afca151e4c7d6891a6c9edf55391100e44ba7bb43ec9f5b2c"
+    },
+    {
+      "file": "kiem_tra_phan_cung/hieu_chuan_z/src/main.cpp",
+      "sha256": "742c28c47278877981758327cf2ce541b4275054b17cf2dc04f64229fd265c95"
+    },
+    {
+      "file": "kiem_tra_phan_cung/thu_servo/platformio.ini",
+      "sha256": "5e35c67375eda2445c717c2c41ed5f20cec49ef0af857c3ab16b9176838c4cc8"
+    },
+    {
+      "file": "kiem_tra_phan_cung/thu_servo/src/main.cpp",
+      "sha256": "e16204d4c2670f3c33f07ade3db943bc125501165ebc4197fa5274488d677a23"
+    },
+    {
+      "file": "kiem_tra_phan_cung/thu_stepper/platformio.ini",
+      "sha256": "0de0fb6d2c534d313603fc78d3d6263d10c1ce737f64f87b17d7dc320f9418a2"
+    },
+    {
+      "file": "kiem_tra_phan_cung/thu_stepper/src/main.cpp",
+      "sha256": "e3ee7df0abd66a826c1ffabeababcdb2c663111e06e5f234ebaee58d149256e6"
+    },
+    {
+      "file": "may_chu/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "may_chu/chay_server.py",
+      "sha256": "18535bcbaf7fe9ec6b57b6797bbe543d24aadeab484a0e6b1d64c3485d7b551d"
+    },
+    {
+      "file": "mo_hinh/DAT_MODEL.md",
+      "sha256": "983d2f098fd27ab6a2e9802cc3f4d2b9bdf9ed390eebeddcdb848d6a960e9ac5"
+    },
+    {
+      "file": "patches/README.md",
+      "sha256": "bc5b20b62a1f2e5afd4b4ed25342964ecf472b671337e94a8a00371fcd19971e"
+    },
+    {
+      "file": "patches/doi_chieu_xe_TV1.patch",
+      "sha256": "9c40ea6734b355fbd8766f8a47fcf6eefe4eb29eef018db400b6000f0f9f817c"
+    },
+    {
+      "file": "patches/thay_doi_so_voi_hai_zip.patch",
+      "sha256": "0ad726f8b0769f01a5867dc24ba2345f95cebdfbc404ea78b564e0fd2b2a30d7"
+    },
+    {
+      "file": "platformio.ini",
+      "sha256": "b4959237d18163e5578f4ce428665f39dd140c3a22624fff9a9db7bf7bc86599"
+    },
+    {
+      "file": "raspberry_pi/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "raspberry_pi/dau_vao/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "raspberry_pi/dau_vao/lenh_tu_web.py",
+      "sha256": "4861ef1770d17a2c4ce6190d3e9829ba541a188b54c3f063f655325a36a0b4d3"
+    },
+    {
+      "file": "raspberry_pi/dau_vao/lich_chay.py",
+      "sha256": "29a4092d4a0be5437e6f31a59894499fa8bc8cbe8bdbb2dba02bab38c16ac2a7"
+    },
+    {
+      "file": "raspberry_pi/dieu_phoi/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "raspberry_pi/dieu_phoi/bo_dieu_phoi.py",
+      "sha256": "91dd4e5447c8074396b19e632bc36552df663edab743054bb736876bc19a16af"
+    },
+    {
+      "file": "raspberry_pi/dieu_phoi/quan_ly_nhiem_vu.py",
+      "sha256": "9dfffc8dbe23bacb15c9ad0ed561d06e6c778280e351660be2e16d9c55ec091b"
+    },
+    {
+      "file": "raspberry_pi/dieu_phoi/quy_tac.py",
+      "sha256": "60015cff03848fadc96290db055b09ba80e481659dc9a032eda2910103f236df"
+    },
+    {
+      "file": "raspberry_pi/dieu_phoi/trang_thai.py",
+      "sha256": "bafeccba37f7fe8ac4ea980a2ef85cbb19a9e287547bc9dab0c36568df5f23e4"
+    },
+    {
+      "file": "raspberry_pi/dung_chung/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "raspberry_pi/dung_chung/khoa_chuyen_dong.py",
+      "sha256": "441130c2d5ca48866ac9b60f4c641236d318549fcd91461847df9a1f044b80cb"
+    },
+    {
+      "file": "raspberry_pi/dung_chung/kieu_du_lieu.py",
+      "sha256": "6eb0af96d270686020bf97ff95373db4eaccbd6d4ebc7bb37db07ccb5dbb1467"
+    },
+    {
+      "file": "raspberry_pi/dung_chung/quan_ly_uno.py",
+      "sha256": "0da3f592cb3cc6d66d90c6f2471a751a6b0d5bc2c5425492a75e9344c223ab55"
+    },
+    {
+      "file": "raspberry_pi/ket_noi_server/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "raspberry_pi/ket_noi_server/gui_ket_qua.py",
+      "sha256": "a3865c87bb0388c1214815ba56627620d1eab7c5651c15ec2c484bd244b5d5ee"
+    },
+    {
+      "file": "raspberry_pi/ket_noi_server/ket_noi.py",
+      "sha256": "0718ca1fb17134badca3388f31d3986a38da2fa76230cf7450172001c70a6bc2"
+    },
+    {
+      "file": "raspberry_pi/main.py",
+      "sha256": "b4dfd6fbd68430c9b683e69e6915754f382073c87fd84d9d87e31068d408972d"
+    },
+    {
+      "file": "raspberry_pi/phan_camera/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "raspberry_pi/phan_camera/camera_mo_phong.py",
+      "sha256": "641429225a47d48d8d708e67b6bfab3bd9e8f866bd6ceb2e6084c51be2cc5d2a"
+    },
+    {
+      "file": "raspberry_pi/phan_camera/camera_usb.py",
+      "sha256": "6f6eeb124d6d307621e3e7e288b1062b7f57219b334c99a55bcce9569aa74f14"
+    },
+    {
+      "file": "raspberry_pi/phan_camera/cum_camera.py",
+      "sha256": "fa554e9b4d3420eef823340daf1f45ec0300d498625294e302e5cf0b71a3e99b"
+    },
+    {
+      "file": "raspberry_pi/phan_camera/dich_vu_camera.py",
+      "sha256": "c5b0ab4936993dde31753e2b465ae2bc88f2b7e3bc9d6ec8b84a0df613bc4f7e"
+    },
+    {
+      "file": "raspberry_pi/phan_camera/nhan_dien_benh.py",
+      "sha256": "dc23972a7ac6c1955ea4679035a5a6d09acfffc5760b4e06a5466ba478361735"
+    },
+    {
+      "file": "raspberry_pi/phan_camera/tac_vu.py",
+      "sha256": "312137f222e20d76083d9c5c005c2586c1238cdf3f960c3e60ea422cd49a1ec9"
+    },
+    {
+      "file": "raspberry_pi/phan_camera/xem_truc_tiep.py",
+      "sha256": "0252d9b6941fca3361ab2a8a311f28252564d97c9dafca88bef7e230a6627e13"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/README.md",
+      "sha256": "a83a9b0cd2518f20bf557a4453b8b9d2b45d37f55c7d6be0e65626f4e9d2e629"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/camera_tram.py",
+      "sha256": "fedcf1dc317e59b7d6bdfa01cc8123e460cc759ed4a2b9a337feffc741ef3d9b"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/chua_ghep.py",
+      "sha256": "228587f71e39f918929141868dda27ca543aea4ae7aaa9b4ebc37c3c1826eea5"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/giao_dien.py",
+      "sha256": "634a314c4b0fa36f6796947530c5b6e9bca15f28b75f54c951752c2fd8948786"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/hieu_chinh_tram.py",
+      "sha256": "7a3db08d17631a3305f1699e4430df8e0aeebe110df5d48d25be87316c0cfcfe"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/ket_noi_esp32.py",
+      "sha256": "216eff0d19594c330db1924985a8630e495d72c3ebdc17d5292a7f441bfb1168"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/mo_phong.py",
+      "sha256": "38c5950411a4490ed66a5d32a333bdfbd44e72777642f34e33bf466d20dde593"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/nguon_camera_tram.py",
+      "sha256": "cb4bad23bae69417a36c7036a2df526599e124821113fcee6e1d34cd981ade0f"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/nhan_vach_do.py",
+      "sha256": "6dfc38a6685149b0bfaefafe1e02250e40eb8f2601c700bdfa3807d88f585fd2"
+    },
+    {
+      "file": "requirements.txt",
+      "sha256": "b08ebe715af59e09445cf3c5b04cdf83e50d2521391107786928cf41dd8abf9b"
+    },
+    {
+      "file": "tai_lieu/so_do_dau_day/01_Uno_HaiServo.png",
+      "sha256": "21db33d8c0a327c70a085c32a7cbc71cef5864b0607c3e3710530ea8f20e4513"
+    },
+    {
+      "file": "tai_lieu/so_do_dau_day/02_Uno_Limit_Z.png",
+      "sha256": "170aa239f648e0f84be3d67dd708db064a1baa1d3bb983cd5397b5a652b75e63"
+    },
+    {
+      "file": "tai_lieu/so_do_dau_day/03_Uno_Z_28BYJ48_ULN2003.png",
+      "sha256": "247e140960de659b13ec204c1ac7a3df26a1a234477d497f0a31dec0f5426395"
+    },
+    {
+      "file": "tests/esp32_avoid/Arduino.h",
+      "sha256": "ee96d22f3edaaab2078234c31aba742c6f84a7dc63dbccfb26ae9627a6971880"
+    },
+    {
+      "file": "tests/esp32_avoid/encoder_monitor.cpp",
+      "sha256": "d1b7d73621cce4f6a4428dae26a3fa069648564515da8702fd9ed2699fe8504c"
+    },
+    {
+      "file": "tests/esp32_avoid/pi_protocol.cpp",
+      "sha256": "af9ee569466e7fbe3ed1786ceae1a8477c39984f4cb86062467e7b655fe8852b"
+    },
+    {
+      "file": "tests/esp32_avoid/prototype_order.cpp",
+      "sha256": "666c289abfa5b17af57387bbf41e18741e52e6fac5342c4056654c156bfa3e7a"
+    },
+    {
+      "file": "tests/esp32_avoid/test.cpp",
+      "sha256": "48d66116dd9fbfbe3438960e7c8f4a780cd446ef57e5874fb9e2a21e2d7b2cb3"
+    },
+    {
+      "file": "tests/uno_camera/Arduino.h",
+      "sha256": "3c96c12eb1d326ea074e5cf8f0c9ac706868c1d8c1cb47199d109a0452065473"
+    },
+    {
+      "file": "tests/uno_camera/Servo.h",
+      "sha256": "8ae18c28b12049144369045725fc8c6b9f5d871203e459dfb28be6f532e1c985"
+    },
+    {
+      "file": "tests/uno_camera/run.py",
+      "sha256": "76b59397c3e6855c9af87367011f5114fa91b8234d58a3b603068b1e3c8d871b"
+    },
+    {
+      "file": "tests/uno_camera/test.cpp",
+      "sha256": "117793aa5c787365fb77d697a48dea01cd40a9d59695c55bfcaad84e6219a157"
+    },
+    {
+      "file": "web/PHAN_XE.md",
+      "sha256": "a874cf10f2f3734231103bcf4b4a43cedd57a798ddcf5400c2c04e3008a5fbdd"
+    },
+    {
+      "file": "web/dieu_khien_chuyen/lenh.js",
+      "sha256": "b10d495468b4b5a6711433132d78108f1b7dc20a1b83ac63266c835b41c3b76b"
+    },
+    {
+      "file": "web/phan_camera/index.html",
+      "sha256": "bdb3354c61e0e0499ff0a4f1612f4f1147fea4cd2a309b813dc126b2c69864bb"
+    }
+  ],
+  "da_sua": [
+    {
+      "file": "BANG_HAM_TRA_CUU.html",
+      "sha256_cu": "78e4c9f58ccd2be6fbed93243c69797b0da5df8f249848afe3346a2693f7dc64",
+      "sha256_moi": "068ca8d5a20c0aad6cb7b2b9db6268abf7956d123de0e8473b137214acef7713"
+    },
+    {
+      "file": "BAN_GIAO_CHO_TV1.md",
+      "sha256_cu": "2bb49b7204fd6de99eff4503d5ec2f5f5dff17235649eb3eac7449f02f1afd9e",
+      "sha256_moi": "fda9285024cf003bb3ca48f9e02bece292e17c2e6599852cf3a384ab891f7ac3"
+    },
+    {
+      "file": "CAY_THU_MUC.txt",
+      "sha256_cu": "ce06c387428dce1fa988cf1a52a763dbfc7cf5d31cd0174760ed430c401f31b8",
+      "sha256_moi": "1f35dba6918e232c712d2a8cd1ff2c2213ae2ca7853bcaaf3bdf1a273e7fc7a4"
+    },
+    {
+      "file": "DANH_MUC_FILE_HAM_STATUS.md",
+      "sha256_cu": "4161a14074db380cbd4b0d6cf85f08082cc4a5fb8bfad471dbb86c69853e312f",
+      "sha256_moi": "39d2f698e77510d9a5ce09114e71f2de4181f337650fbab7be68fb6a5676ee0f"
+    },
+    {
+      "file": "DANH_MUC_HAM.csv",
+      "sha256_cu": "4eb7247b2b0d7fe52d755281d73da2559c6347ab33ff8a4f7f152751a886ae77",
+      "sha256_moi": "fbb308ecbc6d3044b0f7ac53bf878be537643b63b3dfdd16b82109850cc05801"
+    },
+    {
+      "file": "LAP_CAMERA_VA_TRIEN_KHAI.md",
+      "sha256_cu": "f383effaf2aa283cd40bc1e5393b5d64fef0a965540c9300a58d6d8bdb280794",
+      "sha256_moi": "634de09d4c8651ec55fca2f8ca9b9dff8b9259581c7dff6b19ca7e72ad3bdff3"
+    },
+    {
+      "file": "README.md",
+      "sha256_cu": "6157ff8c2efe407990ec0d92dfd386adb9cc51c44221491b4b5edd0a42157317",
+      "sha256_moi": "a8ee40948a0ae578d6459f9f4823193bd8f9d1afe249dcf089ab4b71de5aec09"
+    },
+    {
+      "file": "cau_hinh/xe.json",
+      "sha256_cu": "b3f71caf90256a1e326430680cf2cec116a28fa7cc6d314887be05cafc95571d",
+      "sha256_moi": "523d7ca3a98395be3fa67173d24727cb65ee79a639462d8040a298bff78bb08b"
+    },
+    {
+      "file": "esp32_line_3sensor_ultrasonic_avoid/README.md",
+      "sha256_cu": "8b531be8aea6778081889fade7458f9f067cc15c01ca091b162145b4e9be80ff",
+      "sha256_moi": "ab0679116a0930e5c5499c668ec1fb41da4f4e28cd447a87765677b774cec66a"
+    },
+    {
+      "file": "giao_uoc_chung/GHEP_CODE.md",
+      "sha256_cu": "01c499f93cb72dc5a6e8ead9199069490d9b991dcfe00852efd70bc6ad700c88",
+      "sha256_moi": "b0890bdc629e538ca9333108f97ac69ac7b651a415cf6902ba67419a0f5121ac"
+    },
+    {
+      "file": "giao_uoc_chung/GIAO_THUC_PI_ESP32.md",
+      "sha256_cu": "6f1125647f90dc5d54ffabdd9053d238bc66a47f4183fc5dbd4ae1dbb9a6b377",
+      "sha256_moi": "b8d81f38f6ca04afb4437da687a57688469c9da0787bf406f2040e1378876cea"
+    },
+    {
+      "file": "giao_uoc_chung/PHAN_CONG.md",
+      "sha256_cu": "bfe741a511698da64f54954c5c35de8420458fc15ae3d1336e2258efde2ff9dd",
+      "sha256_moi": "014b83e9d0fcc9044f1d34c45598f769646dcf2d3f8280db4943d9a508521b8b"
+    },
+    {
+      "file": "giao_uoc_chung/danh_muc_ham_status.json",
+      "sha256_cu": "c33059706859f5ea4cf95d92710ccc3902778a149a4f303741a3e542476b4a2b",
+      "sha256_moi": "1c776aa3670f07178de868bb878e604118c692850c93396506fad12a995dafee"
+    },
+    {
+      "file": "kiem_tra/chay_tat_ca.py",
+      "sha256_cu": "c5ffe898061cf0573239158610a7f011cf96cfa4295d8c8b3439c4fd21b69510",
+      "sha256_moi": "8c081f7bca9c882108e2c79d79fdb6d90be7bffe4b70047b12fe822faed16a5b"
+    },
+    {
+      "file": "raspberry_pi/phan_xe/xe_esp32.py",
+      "sha256_cu": "9199e87651119b502a3bf5bc2aca55b0a06fcc7b57c7ae76a7670f3eea4b0756",
+      "sha256_moi": "08da4328040ad1ae39cdc89b5844a59c0decb37db6890708c22d3bc655c8be6f"
+    }
+  ],
+  "them_moi": [
+    {
+      "file": "DOI_CHIEU_XE_MOI.json",
+      "sha256_moi": "86d56d635c1d3aa56352260490e4f6e3b5e3dc856e9191313ebf8b0a32a78709"
+    },
+    {
+      "file": "KIEM_CHUNG_GHEP_XE_MOI.md",
+      "sha256_moi": "a3c01a428b3a645d2f307fd074e5315d3a18219f49dba71c0bcd8d8e20f58f75"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/.gitignore",
+      "sha256_moi": "de1499da5b74799493662ad929a6ccd79aeb446b7bb0eb515d5eaf636d95feb4"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/README.md",
+      "sha256_moi": "8479f0fcc3beb21d7c45848be8074ef90e84db7afea75887188b7168d4c99d41"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/docs/ARCHITECTURE.md",
+      "sha256_moi": "56ba4b72b09dd72bd52e35d194e924af072c32af21cf319ef72b5ca0fe6f5db9"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/docs/FILE_CHANGES.md",
+      "sha256_moi": "d2daf1b5dcf5e179ac1c0feee5e18789544a5394bb27f33db800e31215bc6124"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/docs/FUNCTION_MAP.md",
+      "sha256_moi": "584cd7222998b225fdffd1df756b98f33920adb9e859d9c7d5a39c81478a1840"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/docs/GHEP_VOI_PI.md",
+      "sha256_moi": "3d48f378cf65f6343a27a42d241132c521690bece19e2f7c0eaf8009a52965e0"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/docs/HARDWARE.md",
+      "sha256_moi": "7249cf1a17d78de5ccec6723429bbe2213e5dc352f8d4c293032b5638fc83ced"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/docs/SERIAL_PROTOCOL.md",
+      "sha256_moi": "dd3f6dbdadf0bdc002648e14e92c49f5af62291456bf19b0cf80ee15f1d9e121"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/docs/STATE_MACHINE.md",
+      "sha256_moi": "3f15d9e267bcb51adbd3e6d61fcca1bf8bdf2296e4d5adb044e33b18c541de77"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/docs/VALIDATION.md",
+      "sha256_moi": "4554fbb796c6b00318a9d3a782495346277d6622b14b4e558592dfa1d1daf1b5"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/include/Config.h",
+      "sha256_moi": "a2e6e9d7a80b67ae2673aaf402f583c0274c3695858236b9f0ac0a114d0190b7"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/include/PinConfig.h",
+      "sha256_moi": "99e056791d96962efa27a186caaad60fd7d05028990fb583ae522bb444cde254"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/include/RobotTypes.h",
+      "sha256_moi": "7c8660fad22695c6852ead4611ac55e87c4bc9be7fb4588c862959796393e3a2"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/platformio.ini",
+      "sha256_moi": "0fc8a997210a05e3d86ae496bfae5f627b73d3cc150818d20e4e30e0b0855d2a"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/app/RobotApp.cpp",
+      "sha256_moi": "54002326a4d51b4297758464f26643e610db76475afc01faad435ce83b8f98a8"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/app/RobotApp.h",
+      "sha256_moi": "47d7f3c4a55fb93252398cae2656b5030bf6569ec6c7db4b1f0b2f96e2cc15d4"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/app/RobotStateMachine.cpp",
+      "sha256_moi": "27ef83d6ea57a22462dcf6668d025eb4b5492defac0872c46df41eca8dcda06b"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/app/RobotStateMachine.h",
+      "sha256_moi": "22e65234c933dfa9c1316b79b9c144decc9b8d2eb873496e5ac87e98481627a4"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/communication/Logger.cpp",
+      "sha256_moi": "32b804e541e891ecbd5e027d3076db5b620a1ed87d406b98663769cbea8d9ae6"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/communication/Logger.h",
+      "sha256_moi": "e65b79bf2d81553ae2e54fa131fe5b0f628710eb8469f474f725020f36bf10f0"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/communication/PiControl.cpp",
+      "sha256_moi": "00d64ac4fbfd820e9e4c1686e179f4f4798e465d19f5370e05e59cb53e5b6ba0"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/communication/PiControl.h",
+      "sha256_moi": "08d1fad0719766581c2fd1f34489f956bf2a10eb02d154301f96d080ea9424ff"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/communication/SerialCommand.cpp",
+      "sha256_moi": "a22d2cd134949852cdd856c770b2420738d6ba743ede0d23db0cfc713337ef6a"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/communication/SerialCommand.h",
+      "sha256_moi": "ed70d3544541b2d3ca53d6b1ba2b608eb4da7e5db3f18000a47416c769bf0aed"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/communication/Telemetry.cpp",
+      "sha256_moi": "cd8add0c17eaf32f0aca7d648a8f036355d1a1294a3726ef826a31c825636a77"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/communication/Telemetry.h",
+      "sha256_moi": "0562d2191978c9b333957804077a09c34a5035ea18ff4c8e3ba2f38292a92ffe"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/control/LineController.cpp",
+      "sha256_moi": "9982b8e96aa6952629ad602607d7e2bfcf4e7d53f7287f507195f05497f35584"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/control/LineController.h",
+      "sha256_moi": "d0bc92136b87e4b8c892195f8ffdc7d993283d07bb39c5aec76b383207722298"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/control/MotionController.cpp",
+      "sha256_moi": "4358aad1b42a0746a395e4e5784e0b66a415c9eb7291094bcc9ee5e59dbc8fff"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/control/MotionController.h",
+      "sha256_moi": "43b5e718270e82722fa56dd5a6cb5fff935bfc9b1f7f42c7a107155417bde2b7"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/control/ObstacleAvoidance.cpp",
+      "sha256_moi": "f9ac2076a021d35ce5be9b1c2e8d56dcd6232b0229e83708b53f913c7c1eeb9b"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/control/ObstacleAvoidance.h",
+      "sha256_moi": "3066eb824fcbfdeaacf16a37f19b728054cef80415709dbe8f1ab4c719ded3d7"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/core/PiControlState.h",
+      "sha256_moi": "9513e59660342058bfc10c332e6a9c5d924f9569c6100bac5f9140032b682d03"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/core/RobotContext.cpp",
+      "sha256_moi": "fdf8011acf01861d49e4d644eddf66f6ea4325322da1b23dc5799aca83b0cda6"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/core/RobotContext.h",
+      "sha256_moi": "499f6baaf34db443f5f0869e1fe70fff8564791a7fb4fd1a521319a40e837d38"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/core/Scheduler.cpp",
+      "sha256_moi": "22b2520943fb6011508fd0c9f50e08f8513fb45f09ef0f008426668cf7cd09a8"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/core/Scheduler.h",
+      "sha256_moi": "a1c75f72bee2eb7c35a2f2514d057ea40dd790cdab3f4b57b82213e82637e2ab"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/drivers/EncoderDriver.cpp",
+      "sha256_moi": "666753a315b03f42a12a09f8eadaa66bf724cf6b11c8764c237df90ef571f746"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/drivers/EncoderDriver.h",
+      "sha256_moi": "2c27638a551e0d0bbfa116b983094bb3582b972f10cd405ff952a12352e9ff8c"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/drivers/LineSensor.cpp",
+      "sha256_moi": "fee5f060c98990b907fa837171c8a298cb311fdc936ca1060930f251f1df8a08"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/drivers/LineSensor.h",
+      "sha256_moi": "56fd4370a825d58b259f0861f3738a580b89c859a34578986e061349e4fbc738"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/drivers/MotorDriver.cpp",
+      "sha256_moi": "6935e1fd10b8183db7b4f22de150c95a26a693a7a9a85c6c683a0e3bd8497d20"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/drivers/MotorDriver.h",
+      "sha256_moi": "b05c4626a0a22ad15ce31cc20d9702d342d42f2c47829fb67e8d8a4a91b7dfe1"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/drivers/UltrasonicSensor.cpp",
+      "sha256_moi": "dcd0b0313a35ab9f55dc2c1619c13ea47da7d985c58e00cd66d3ccb695b5e937"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/drivers/UltrasonicSensor.h",
+      "sha256_moi": "e925defcf8f184d76a43286ab6c82dba7ec481b59dfb10ff32d2221a7e1fdb55"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/main.cpp",
+      "sha256_moi": "ae8625417c6d022e25c358f0056c6784d6f7914b962d7b707855cd836078529d"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/safety/EncoderMonitor.cpp",
+      "sha256_moi": "aa6d6e696e01babe9bf533e648cf53fba0d9ede82b7a62168940a72bbd2537df"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/safety/EncoderMonitor.h",
+      "sha256_moi": "f0e89696a37866f29a52e1d7d44fb1f896f5f4a1b284a9b069b33252be3c4c82"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/safety/SafetyManager.cpp",
+      "sha256_moi": "179b49fdde4d1823e2d58bbd0e1f0dad4d235525b4ad9b32e5cf64f309262321"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/src/safety/SafetyManager.h",
+      "sha256_moi": "bd9d9dd1e88aa5fc258a056501bf375faf1ee3593cb61be1a9aee85cb790f968"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/fixtures/OriginalFirmware.h",
+      "sha256_moi": "169e86f1afd322f1a32c895e4cceaaaaab4a44d0af36468b5ac2da7ab066c4e2"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/fixtures/RobotTypes.h",
+      "sha256_moi": "0bb8909c21b23d66a1bf328b013b03876b43c4fe2926dea47e06accc97414b03"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/run_host_tests.ps1",
+      "sha256_moi": "5c3646fd0020cf4152790af01c0f2d5bbd1c5871868e31f5966491cc22299657"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/run_host_tests.py",
+      "sha256_moi": "26aac612735bfa1463a9068b89deff89484603cd2dc59cc525f02dcc9134be51"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/support/Arduino.h",
+      "sha256_moi": "c4ec2f5bb5315ba6b6d67af3f19893243cb1cca7ff8a4f76105c8c69c33670dc"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/support/ControllerRegression.cpp",
+      "sha256_moi": "31fe81699062737f7a4cc72c9a82d7a1220470752b5080373e8f6f23a3bf5f9a"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/support/EncoderRegression.cpp",
+      "sha256_moi": "3e4b6805ac9fd78da77e5c4c36f1c33021ff1b5a957e49910faee559ff178078"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/support/LegacyAdapter.h",
+      "sha256_moi": "1837e5ebe67717543e012ad3e82ae59356bd3571520df3bccbb70ae3e7916d8e"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/support/TraceFixture.cpp",
+      "sha256_moi": "e486d2255bdd5dc54a5742fa7b4e9f2c946d7194ac67a1d6a0bb252b9f4bd25e"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/support/firmware_link.cpp",
+      "sha256_moi": "28eed694d89e5973a4d14b4f6411e594b0b0896aad955628cd67a96079cc1f45"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/support/parity_trace.cpp",
+      "sha256_moi": "4352d1b89e9e1f9d876913b90a50a4071f26fa28e56b0eeb3029f5ff9c55e68f"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/support/refactor-manifest.json",
+      "sha256_moi": "786ac69588abfa55f84ba5a3c9108d9aad2385282a4dce3d34e77b90c6524752"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/test_encoder/test_main.cpp",
+      "sha256_moi": "be1d698f3da85d718226a65cb3727179c09c32222c652939a70bcfbf4ea9229b"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/test_line/test_main.cpp",
+      "sha256_moi": "c01c1b5e0c7152cc194366920e3cf769627757f78a322ca479a3c2720286f87b"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/test_motor_pwm/test_main.cpp",
+      "sha256_moi": "7a34efdfa298baa51895e65befe01ab07fa56e9b6af2850fa1c67a15302c5ad5"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/test_pi_integration/test_main.cpp",
+      "sha256_moi": "45736dc4ce2bda4ac5c47f03ee7711d34ae6d0566d139bf15c1e8d403df84160"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/test_safety/test_main.cpp",
+      "sha256_moi": "d5f46121102a1e8b4e5889d7cd448b3c78b3dffec7b8b4e3b750284cda95620c"
+    },
+    {
+      "file": "PBL6_Autonomous_Car/test/test_sonar/test_main.cpp",
+      "sha256_moi": "b0c4be04486e809a4df839f99601d928231c2fff603af80e8f77bbc2a9f61c8e"
+    },
+    {
+      "file": "THAY_DOI_XE_MOI.md",
+      "sha256_moi": "7b0e52e0ff6e8af3e55c52f80aa64445d6ac251210c375a051d02e4f9148a0c7"
+    },
+    {
+      "file": "kiem_tra/test_pwm_xe_moi.py",
+      "sha256_moi": "4683bf0152c269233acc8f609964784d8c19d46b9361df91ca1c7a1d76cb83e8"
+    },
+    {
+      "file": "patches/ghep_xe_module_moi.patch",
+      "sha256_moi": "e1cc21c5782bc2c083ce37da0f30c28280c999c103440b6db95e07feb6eb1c42"
+    }
+  ],
+  "da_xoa": []
+}

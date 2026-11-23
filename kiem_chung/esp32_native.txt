@@ -1,0 +1,3 @@
+PASS: PWM floor, hardware duty, ramp/reversal, sync, encoder completion, line steering/recovery, manual and emergency stop
+PASS integrated startup hold, parser, QUIET, STOP/watchdog, original avoidance entry and emergency ABORT
+PASS: production main.cpp + all module translation units linked

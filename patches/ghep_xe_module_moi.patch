@@ -1,0 +1,388 @@
+--- xe_moi_goc/README.md
++++ PBL6_Autonomous_Car/README.md
+@@ -1,3 +1,5 @@
++> BẢN GHÉP PI: đọc [docs/GHEP_VOI_PI.md](docs/GHEP_VOI_PI.md). PlatformIO mặc định bật Pi; lệnh A/F cũ không cấp quyền chạy. Tài liệu gốc dưới đây mô tả chế độ độc lập.
++
+ # PBL6 Autonomous Car
+ 
+ ## Board và PlatformIO
+--- xe_moi_goc/platformio.ini
++++ PBL6_Autonomous_Car/platformio.ini
+@@ -7,4 +7,6 @@
+ board = esp32doit-devkit-v1
+ framework = arduino
+ monitor_speed = 115200
+-build_flags = -Isrc
++build_flags =
++    -Isrc
++    -DPBL6_PI_CONTROL_ENABLED=1
+--- xe_moi_goc/src/app/RobotApp.cpp
++++ PBL6_Autonomous_Car/src/app/RobotApp.cpp
+@@ -15,6 +15,7 @@
+   avoidance_(ctx_, motor_, safety_, sonarDriver_, logger_, fsm_, motion_),
+   telemetry_(ctx_, logger_, encoder_, motion_, sonarDriver_, lineSensor_),
+   monitor_(ctx_, encoder_, logger_, telemetry_, safety_),
++  pi_(ctx_, motor_, encoder_, sonarDriver_, fsm_, *this),
+   serial_(ctx_, telemetry_, logger_, *this),
+   scheduler_(ctx_) {}
+ 
+@@ -106,6 +107,7 @@
+ }
+ 
+ void RobotApp::control() {
++  if (pi_.beforeControl()) return;
+   updateControl();
+   if (ctx_.mode != MANUAL && ctx_.mode != ABORTED) {
+     monitor_.checkEncoderStall(millis());
+@@ -114,6 +116,7 @@
+ }
+ 
+ void RobotApp::commandStop() {
++    if(ctx_.pi.enabled){ pi_.hold(ctx_.pi.ticket);ctx_.pi.fault=true;return; }
+     fsm_.setMode(MANUAL, "STOP_COMMAND");
+     motor_.stopMotors();
+     logger_.logMessage("STOP", "STOP / MANUAL");}
+--- xe_moi_goc/src/app/RobotApp.h
++++ PBL6_Autonomous_Car/src/app/RobotApp.h
+@@ -13,6 +13,7 @@
+ #include "safety/EncoderMonitor.h"
+ #include "communication/SerialCommand.h"
+ #include "core/Scheduler.h"
++#include "communication/PiControl.h"
+ 
+ namespace pbl6 {
+ class RobotApp final : public CommandActions {
+@@ -22,6 +23,8 @@
+   RobotApp& operator=(const RobotApp&) = delete;
+   void updateControl();
+   void control();
++  bool commandPi(char* line) override { return pi_.handle(line); }
++  bool piCommandsOnly() const override { return ctx_.pi.enabled; }
+   void commandStop();
+   void commandAuto();
+   void commandZero();
+@@ -61,6 +64,7 @@
+   ObstacleAvoidance avoidance_;
+   Telemetry telemetry_;
+   EncoderMonitor monitor_;
++  PiControl pi_;
+   SerialCommand serial_;
+   Scheduler scheduler_;
+ };
+--- xe_moi_goc/src/communication/SerialCommand.cpp
++++ PBL6_Autonomous_Car/src/communication/SerialCommand.cpp
+@@ -24,6 +24,9 @@
+ 
+ void SerialCommand::handleCommand(String cmd) {
+   cmd.trim(); cmd.toUpperCase();
++  if(actions_.piCommandsOnly() && !(cmd=="S") && !(cmd=="M") && !(cmd=="D") && !(cmd=="E")) {
++    logger_.logMessage("LOCKED", "PI_MODE: use Pi RUN/HOLD; legacy drive disabled");return;
++  }
+   if (cmd == "S" || cmd == "M") actions_.commandStop();
+   else if (cmd == "A") actions_.commandAuto();
+   else if (cmd == "D") telemetry_.printDebugSnapshot();
+@@ -40,7 +43,7 @@
+ 
+   auto dispatch = [&]() {
+     if (pollSerialCommands_overflow) logger_.logMessage("COMMAND", "COMMAND_TOO_LONG");
+-    else if (pollSerialCommands_length) { pollSerialCommands_buffer[pollSerialCommands_length] = '\0'; handleCommand(String(pollSerialCommands_buffer)); }
++    else if (pollSerialCommands_length) { pollSerialCommands_buffer[pollSerialCommands_length] = '\0'; if(!actions_.commandPi(pollSerialCommands_buffer)) handleCommand(String(pollSerialCommands_buffer)); }
+     pollSerialCommands_length = 0; pollSerialCommands_overflow = false;
+   };
+   // Bounded parsing; never wait synchronously for a newline.
+--- xe_moi_goc/src/communication/SerialCommand.h
++++ PBL6_Autonomous_Car/src/communication/SerialCommand.h
+@@ -7,6 +7,8 @@
+ class CommandActions {
+ public:
+   virtual ~CommandActions() = default;
++  virtual bool commandPi(char*) { return false; }
++  virtual bool piCommandsOnly() const { return false; }
+   virtual void commandStop() = 0;
+   virtual void commandAuto() = 0;
+   virtual void commandManual(char command) = 0;
+--- xe_moi_goc/src/core/RobotContext.h
++++ PBL6_Autonomous_Car/src/core/RobotContext.h
+@@ -1,9 +1,11 @@
+ #pragma once
+ #include "Config.h"
+ #include "RobotTypes.h"
++#include "core/PiControlState.h"
+ 
+ namespace pbl6 {
+ struct RobotContext {
++  PiControlState pi; // Added integration state; original wheel/sonar fields unchanged.
+   int baseSpeed = config::DEFAULT_BASE_SPEED;
+   Sensors stable = {false, false, false};
+   Sensors rawPrev = {false, false, false};
+--- xe_moi_goc/src/drivers/MotorDriver.cpp
++++ PBL6_Autonomous_Car/src/drivers/MotorDriver.cpp
+@@ -24,6 +24,13 @@
+ void MotorDriver::applyMotorPWM(int left, int right) {
+   left = normalizePWM(left);
+   right = normalizePWM(right);
++  if(ctx_.pi.enabled) {
++    if(ctx_.pi.held || ctx_.pi.fault) left=right=0;
++    else {
++      left=constrain(left,-ctx_.pi.speedCap,ctx_.pi.speedCap);
++      right=constrain(right,-ctx_.pi.speedCap,ctx_.pi.speedCap);
++    }
++  }
+   setMotor(IN1, IN2, ENA, left);
+   setMotor(IN3, IN4, ENB, right);
+ 
+--- /dev/null
++++ PBL6_Autonomous_Car/docs/GHEP_VOI_PI.md
+@@ -0,0 +1,50 @@
++# Ghép xe module mới với Pi
++
++Giữ nguyên cấu trúc và thuật toán từ ZIP xe mới. Thêm PiControl riêng, nối qua
++RobotApp/SerialCommand/RobotContext và chặn đầu ra ở MotorDriver. MIN_MOVE_PWM=90,
++PinConfig, LineController, MotionController, ObstacleAvoidance, EncoderDriver,
++UltrasonicSensor và các module safety giữ nguyên byte so với bản người dùng gửi.
++
++## Nạp đúng project
++
++Mở folder PBL6_Autonomous_Car trong VS Code → PlatformIO environment esp32devkit_v1.
++platformio.ini giữ nguyên board/core của TV1, thêm -DPBL6_PI_CONTROL_ENABLED=1.
++platformio.ini ở GỐC toàn project vẫn là Uno; không dùng nó để nạp ESP32.
++
++Mặc định ESP32 giữ dừng khi khởi động. Pi phải HELLO, chờ HOLD/QUIET rồi RUN.
++Không nhập A/F để chạy khi Pi mode đang bật. S/M vẫn dừng và chốt lỗi; D/E để xem.
++Muốn thử xe độc lập theo tài liệu TV1, đổi cờ build thành 0 và Build/Upload lại;
++không dùng firmware độc lập đó cho chuyến có Pi.
++
++## Giao thức giữ nguyên với adapter Pi
++
++PI id HELLO → PI id OK HELLO
++PI id HOLD → PI id OK HOLD
++PI id RUN pwm → PI id OK RUN
++PI id CAP pwm → PI id OK CAP
++PI 0 HB (không ACK)
++PI 0 STATUS → PI 0 STATE ticket held quiet fault mode left_count right_count
++
++RUN/CAP chỉ nhận số nguyên 90..100, ticket mới. RUN cần HELLO và giữ yên encoder.
++Heartbeat mất hơn 800 ms thì chốt lỗi, giữ dừng; HELLO mới không tự xóa lỗi.
++Trong chế độ Pi: gặp vật cản thì HOLD/fault, không đi vòng để tránh sai thứ tự trạm.
++Thuật toán né vật vẫn tồn tại nguyên vẹn khi Pi mode=0.
++
++## PWM và tốc độ thật
++
++TV1 đã đổi MIN_MOVE_PWM=90. Giữ 65/45 sẽ không có hành vi như bản cũ. Gói ghép đặt
++pwm_chay=100, pwm_tiep_can=90, pwm_min=90, pwm_max=100; Pi từ chối cấu hình thấp hơn.
++RUN/CAP cũng cập nhật baseSpeed để giảm tốc từ 100 xuống 90 có tác dụng trên đường thẳng.
++Không giả định PWM90 là đủ chậm để dừng tại trạm. Phải đo quãng dừng và hiệu chỉnh mốc;
++xe.json.da_hieu_chinh vẫn false. Nếu PWM90 còn quá nhanh, cần trao đổi TV1 về phần điều
++khiển/truyền động, không chỉ nhập PWM45 vì module chuẩn hóa nó về mức90.
++
++## Kiểm tra
++
++python test/run_host_tests.py
++
++Chạy bộ PWM hiện hành của TV1 với Pi mode0; bộ Pi integration với mode1;
++liên kết src/main.cpp và mọi module như các translation unit riêng.
++Runner PowerShell gốc được giữ; runner Python mới bổ sung bài ghép Pi.
++Các bài parity cũ so với firmware trước thay đổi PWM90 không phải tiêu chí của bản này.
++Chưa biên dịch ESP32 core thật, chưa upload hoặc thử xe vật lý trong môi trường này.
+--- /dev/null
++++ PBL6_Autonomous_Car/src/communication/PiControl.cpp
+@@ -0,0 +1,82 @@
++#include "communication/PiControl.h"
++#include "communication/SerialCommand.h"
++#include "drivers/MotorDriver.h"
++#include "drivers/EncoderDriver.h"
++#include "drivers/UltrasonicSensor.h"
++#include "app/RobotStateMachine.h"
++#include <string.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <limits.h>
++namespace pbl6 {
++using namespace config;
++static const unsigned long PI_WATCHDOG_MS = 800;
++static const int PI_MAX_PWM = 100;
++static_assert(MIN_MOVE_PWM <= PI_MAX_PWM, "Pi speed cap must accommodate partner PWM floor");
++void PiControl::hold(unsigned long ticket) {
++  auto& p=ctx_.pi;p.held=true;if(ticket>p.ticket)p.ticket=ticket;
++  fsm_.setMode(MANUAL,"PI_HOLD");motor_.stopMotors();
++  encoder_.readEncoderCounts(p.left,p.right);
++  p.heldSince=p.quietSince=millis();
++}
++bool PiControl::quiet() {
++  auto& p=ctx_.pi;uint32_t l,r;encoder_.readEncoderCounts(l,r);
++  if(l!=p.left||r!=p.right){p.left=l;p.right=r;p.quietSince=millis();}
++  return p.held && millis()-p.quietSince>=MOTOR_SETTLE_MS;
++}
++bool PiControl::beforeControl() {
++  auto& p=ctx_.pi;if(!p.enabled)return false;
++  const unsigned long now=millis();
++  if(p.session && now-p.heartbeat>PI_WATCHDOG_MS && !p.fault){hold(p.ticket);p.fault=true;}
++  if(ctx_.mode==ABORTED && !p.fault){hold(p.ticket);p.fault=true;}
++  if(p.held||p.fault){
++    motor_.stopMotors();if(!quiet()&&now-p.heldSince>MAX_SETTLE_MS)p.fault=true;
++    return true;
++  }
++  // Route/station order cannot be preserved through autonomous obstacle detours.
++  if(sonar_.sonarNear(FRONT,OBSTACLE_CM)){hold(p.ticket);p.fault=true;return true;}
++  return false;
++}
++bool PiControl::handle(char* line) {
++  auto& p=ctx_.pi;if(!p.enabled||strncmp(line,"PI ",3)!=0)return false;
++  char* save=nullptr;strtok_r(line," \t",&save);
++  char* idText=strtok_r(nullptr," \t",&save);
++  char* op=strtok_r(nullptr," \t",&save);
++  char* valueText=strtok_r(nullptr," \t",&save);
++  char* extra=strtok_r(nullptr," \t",&save);
++  if(!idText||!op)return true;
++  for(char* q=idText;*q;++q)if(*q<'0'||*q>'9')return true;
++  char* end=nullptr;unsigned long id=strtoul(idText,&end,10);
++  if(!end||*end||id==ULONG_MAX)return true;
++  if(extra){Serial.printf("PI %lu ERR BAD_ARGUMENTS\n",id);return true;}
++  if(!strcmp(op,"HOLD")&&!valueText){hold(id);Serial.printf("PI %lu OK HOLD\n",id);return true;}
++  if(!strcmp(op,"HB")&&!valueText){if(p.session)p.heartbeat=millis();return true;}
++  if(!strcmp(op,"STATUS")&&!valueText){
++    const bool stopped=quiet();uint32_t l,r;encoder_.readEncoderCounts(l,r);
++    Serial.printf("PI %lu STATE %lu %d %d %d %d %lu %lu\n",id,p.ticket,
++      (int)p.held,(int)stopped,(int)p.fault,(int)ctx_.mode,(unsigned long)l,(unsigned long)r);
++    return true;
++  }
++  if(!strcmp(op,"HELLO")&&!valueText){
++    if(p.session){Serial.printf("PI %lu ERR SESSION_ACTIVE\n",id);return true;}
++    p.session=true;p.heartbeat=millis();hold(id);Serial.printf("PI %lu OK HELLO\n",id);return true;
++  }
++  if(!p.session||p.fault||ctx_.mode==ABORTED||millis()-p.heartbeat>PI_WATCHDOG_MS){
++    Serial.printf("PI %lu ERR LOCKED\n",id);return true;
++  }
++  if(id<=p.ticket){Serial.printf("PI %lu ERR OLD_ID\n",id);return true;}
++  long value=0;
++  if(valueText){end=nullptr;value=strtol(valueText,&end,10);if(!end||end==valueText||*end)value=-1;}
++  if(valueText && value>=MIN_MOVE_PWM && value<=PI_MAX_PWM){
++    if(!strcmp(op,"CAP")&&!p.held){
++      p.ticket=id;p.speedCap=(int)value;actions_.commandSpeed((int)value);motor_.applyMotorPWM(ctx_.currentLeft,ctx_.currentRight);
++      Serial.printf("PI %lu OK CAP\n",id);return true;
++    }
++    if(!strcmp(op,"RUN")&&p.held&&quiet()){
++      p.ticket=id;p.speedCap=(int)value;p.held=false;actions_.commandSpeed((int)value);actions_.commandAuto();
++      Serial.printf("PI %lu OK RUN\n",id);return true;
++    }
++  }
++  Serial.printf("PI %lu ERR INVALID_OR_NOT_STOPPED\n",id);return true;
++}
++}
+--- /dev/null
++++ PBL6_Autonomous_Car/src/communication/PiControl.h
+@@ -0,0 +1,19 @@
++#pragma once
++#include "core/RobotContext.h"
++namespace pbl6 {
++class MotorDriver; class EncoderDriver; class UltrasonicSensor;
++class RobotStateMachine; class CommandActions;
++class PiControl {
++public:
++  PiControl(RobotContext& c, MotorDriver& m, EncoderDriver& e,
++            UltrasonicSensor& s, RobotStateMachine& f, CommandActions& a)
++    : ctx_(c), motor_(m), encoder_(e), sonar_(s), fsm_(f), actions_(a) {}
++  bool handle(char* line);
++  bool beforeControl();
++  void hold(unsigned long ticket);
++  bool quiet();
++private:
++  RobotContext& ctx_; MotorDriver& motor_; EncoderDriver& encoder_;
++  UltrasonicSensor& sonar_; RobotStateMachine& fsm_; CommandActions& actions_;
++};
++}
+--- /dev/null
++++ PBL6_Autonomous_Car/src/core/PiControlState.h
+@@ -0,0 +1,16 @@
++#pragma once
++#include <Arduino.h>
++// Default 0 preserves the partner's standalone tests/behavior.
++// Integrated PlatformIO explicitly builds with -DPBL6_PI_CONTROL_ENABLED=1.
++#ifndef PBL6_PI_CONTROL_ENABLED
++#define PBL6_PI_CONTROL_ENABLED 0
++#endif
++namespace pbl6 {
++struct PiControlState {
++  bool enabled = PBL6_PI_CONTROL_ENABLED != 0;
++  bool held = true, fault = false, session = false;
++  int speedCap = 100;
++  unsigned long ticket = 0, heartbeat = 0, heldSince = 0, quietSince = 0;
++  uint32_t left = 0, right = 0;
++};
++}
+--- /dev/null
++++ PBL6_Autonomous_Car/test/run_host_tests.py
+@@ -0,0 +1,24 @@
++"""Linux/Windows host runner; no firmware upload. Partner tests + Pi integration."""
++from pathlib import Path
++import subprocess,tempfile,sys
++from concurrent.futures import ThreadPoolExecutor
++R=Path(__file__).resolve().parents[1]
++def run(args):subprocess.run(args,check=True)
++def main():
++ with tempfile.TemporaryDirectory(prefix='pbl6_modular_') as temp:
++  out=Path(temp)
++  common=['g++','-std=c++11','-Wall','-Wextra','-pedantic','-Werror','-I'+str(R/'test/support'),'-I'+str(R/'include'),'-I'+str(R/'src')]
++  sources=sorted(p for p in (R/'src').rglob('*.cpp') if p.name!='main.cpp')
++  for integrated in [False,True]:
++   flags=['-DPBL6_NATIVE_TEST','-DPBL6_MODULAR','-DPBL6_PI_CONTROL_ENABLED='+str(int(integrated))]
++   objects=[out/(str(i)+('_pi.o' if integrated else '_standalone.o')) for i in range(len(sources))]
++   with ThreadPoolExecutor(max_workers=4) as pool:
++    list(pool.map(run,[common+flags+['-c',str(p),'-o',str(o)] for p,o in zip(sources,objects)]))
++   suite='test_pi_integration' if integrated else 'test_motor_pwm'
++   exe=out/(suite+('.exe' if sys.platform=='win32' else ''))
++   run(common+flags+[str(R/'test'/suite/'test_main.cpp')]+list(map(str,objects))+['-o',str(exe)])
++   run([str(exe)])
++  exe=out/('firmware_link.exe' if sys.platform=='win32' else 'firmware_link')
++  run(common+['-DPBL6_PI_CONTROL_ENABLED=1',str(R/'test/support/firmware_link.cpp')]+list(map(str,sources))+[str(R/'src/main.cpp'),'-o',str(exe)])
++  run([str(exe)])
++if __name__=='__main__':main()
+--- /dev/null
++++ PBL6_Autonomous_Car/test/test_pi_integration/test_main.cpp
+@@ -0,0 +1,46 @@
++#include "app/RobotApp.h"
++#include "PinConfig.h"
++#include <cassert>
++#include <cstring>
++#include <iostream>
++uint32_t fakeNow=1000;int pins[40]={};SerialStub Serial;
++using namespace pbl6;
++bool has(const char* s){return Serial.output.find(s)!=std::string::npos;}
++void cmd(RobotApp& app,const char* s){char line[96];std::strcpy(line,s);assert(app.commandPi(line));}
++void idle(RobotApp& app){fakeNow+=210;app.control();}
++int main(){
++ RobotApp app;auto& c=app.testContext();auto& m=app.testMotorDriver();
++ app.begin();assert(c.pi.enabled&&c.pi.held&&!c.pi.fault);
++ m.drive(255,-255);assert(!c.currentLeft&&!c.currentRight);
++ app.testSerialCommand().handleCommand(String("A"));assert(c.mode==MANUAL);
++ app.testSerialCommand().handleCommand(String("F"));assert(!c.currentLeft);
++ cmd(app,"PI 1 RUN 100");assert(has("PI 1 ERR LOCKED"));
++ cmd(app,"PI 10 HELLO");assert(c.pi.session&&c.pi.held);idle(app);
++ cmd(app,"PI 11 RUN 65");assert(c.pi.held&&has("ERR INVALID_OR_NOT_STOPPED"));
++ cmd(app,"PI 12 RUN 100 extra");assert(c.pi.held&&has("ERR BAD_ARGUMENTS"));
++ cmd(app,"PI 13 RUN 100");assert(!c.pi.held&&c.mode==FOLLOW_LINE&&c.baseSpeed==100);
++ m.drive(255,-255);assert(c.currentLeft==100&&c.currentRight==-100);
++ cmd(app,"PI 14 CAP 90");assert(c.currentLeft==90&&c.currentRight==-90&&c.baseSpeed==90);
++ cmd(app,"PI 15 HOLD");assert(c.pi.held&&!c.currentLeft&&!c.currentRight);
++ cmd(app,"PI 0 STATUS");assert(has("STATE 15 1 0 0 0"));
++ fakeNow+=100;c.encoderLeftPulses++;cmd(app,"PI 0 STATUS");
++ fakeNow+=150;cmd(app,"PI 0 STATUS");assert(!c.pi.fault);
++ fakeNow+=60;cmd(app,"PI 0 STATUS");assert(has("STATE 15 1 1 0 0"));
++ cmd(app,"PI 13 RUN 100");assert(c.pi.held&&has("ERR OLD_ID"));
++ cmd(app,"PI 16 RUN 100");assert(!c.pi.held);
++ cmd(app,"PI 0 HB");fakeNow+=801;app.control();assert(c.pi.fault&&c.pi.held&&!c.currentLeft);
++ cmd(app,"PI 17 RUN 100");assert(c.pi.held&&has("PI 17 ERR LOCKED"));
++ cmd(app,"PI 18 HELLO");assert(c.pi.fault&&has("ERR SESSION_ACTIVE"));
++ // A legacy stop cannot be undone by a later RUN.
++ c.pi.fault=false;c.pi.heartbeat=fakeNow;idle(app);cmd(app,"PI 20 RUN 100");
++ app.testSerialCommand().handleCommand(String("S"));assert(c.pi.held&&c.pi.fault);
++ // Obstacle policy in integrated mode is stop, not autonomous detour.
++ c.pi.fault=false;c.pi.heartbeat=fakeNow;idle(app);cmd(app,"PI 21 RUN 100");
++ auto& f=c.sonar[FRONT];f.raw=6;f.filtered=6;f.latestValid=true;f.lastGood=fakeNow;
++ f.lastMeasurement=fakeNow;f.measurement=EchoMeasurement::ECHO_VALID;f.status=SONAR_OK;
++ app.control();assert(c.pi.fault&&c.pi.held&&c.mode==MANUAL&&!c.currentLeft);
++ // Test the real bounded serial dispatch, not only the direct protocol method.
++ Serial.input="PI 0 STATUS\n";Serial.readAt=0;app.testSerialCommand().pollSerialCommands();
++ assert(Serial.readAt==Serial.input.size());
++ std::cout<<"PASS integrated startup hold, wire parser, PWM 90-100, QUIET, old ID, legacy lock, STOP, watchdog and obstacle hold\n";
++}

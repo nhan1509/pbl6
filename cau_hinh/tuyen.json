@@ -1,0 +1,15 @@
+{
+  "id": "tuyen_6_tram",
+  "start": "START",
+  "tram": [
+    "tram_01",
+    "tram_02",
+    "tram_03",
+    "tram_04",
+    "tram_05",
+    "tram_06"
+  ],
+  "end": "END",
+  "moc_end": "xanh_duong",
+  "ghi_chu": "Moc do hai ben line; END xanh duong. Phai lam moc va hieu chinh that. Khong tu ve/nhay tram."
+}

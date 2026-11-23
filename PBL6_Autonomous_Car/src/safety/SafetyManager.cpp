@@ -17,6 +17,8 @@ void SafetyManager::abortAvoid(const char *reason) {
   float failedTurnTargetCm = motion_.turnWheelCm();
   Mode failedMode = ctx_.mode;
   motor_.stopMotors();
+  // Report the first cause before any STATE can expose mode=ABORTED.
+  if(ctx_.pi.enabled)Serial.printf("PI 0 ABORT %s\n",reason);
   fsm_.setMode(ABORTED, reason);
 
   logger_.beginLog("ABORTED", LogLevel::ERROR);

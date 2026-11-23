@@ -5,11 +5,7 @@
 uint32_t fakeNow = 1000;
 int pins[40] = {};
 SerialStub Serial;
-#ifdef PBL6_MODULAR
-#include "../../PBL6_Autonomous_Car/test/support/LegacyAdapter.h"
-#else
-#include "../../PBL6_Autonomous_Car/test/fixtures/OriginalFirmware.h"
-#endif
+#include "../../esp32_line_3sensor_ultrasonic_avoid/esp32_line_3sensor_ultrasonic_avoid.ino"
 float leftFraction=0, rightFraction=0;
 
 void echo(int i, float cm) {

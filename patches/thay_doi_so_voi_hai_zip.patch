@@ -1,0 +1,689 @@
+--- goc/CAY_THU_MUC.txt
++++ ghep/CAY_THU_MUC.txt
+@@ -1,75 +1,87 @@
+-XeNhanDienBenhLa/
+-├── arduino/
+-│   └── dieu_khien_he_thong/
+-│       ├── PHAN_XE.md
+-│       ├── chan_va_gioi_han.h
+-│       ├── dieu_khien_he_thong.ino
+-│       ├── dong_co_xe.h
+-│       ├── phan_camera.cpp
+-│       └── phan_camera.h
+-├── cau_hinh/
+-│   ├── camera.json
+-│   └── lich_chay.json
+-├── giao_uoc_chung/
+-│   ├── GHEP_CODE.md
+-│   ├── LUONG_VA_HOP_DONG.md
+-│   └── PHAN_CONG.md
+-├── kiem_tra/
+-│   ├── test_dieu_phoi.py
+-│   └── test_he_thong.py
+-├── may_chu/
+-│   ├── __init__.py
+-│   └── chay_server.py
+-├── mo_hinh/
+-│   └── DAT_MODEL.md
+-├── raspberry_pi/
+-│   ├── dau_vao/
+-│   │   ├── __init__.py
+-│   │   ├── lenh_tu_web.py
+-│   │   └── lich_chay.py
+-│   ├── dieu_phoi/
+-│   │   ├── __init__.py
+-│   │   ├── bo_dieu_phoi.py
+-│   │   ├── quan_ly_nhiem_vu.py
+-│   │   ├── quy_tac.py
+-│   │   └── trang_thai.py
+-│   ├── dung_chung/
+-│   │   ├── __init__.py
+-│   │   ├── khoa_chuyen_dong.py
+-│   │   ├── kieu_du_lieu.py
+-│   │   └── quan_ly_uno.py
+-│   ├── ket_noi_server/
+-│   │   ├── __init__.py
+-│   │   ├── gui_ket_qua.py
+-│   │   └── ket_noi.py
+-│   ├── phan_camera/
+-│   │   ├── __init__.py
+-│   │   ├── camera_mo_phong.py
+-│   │   ├── camera_usb.py
+-│   │   ├── cum_camera.py
+-│   │   ├── dich_vu_camera.py
+-│   │   ├── nhan_dien_benh.py
+-│   │   ├── tac_vu.py
+-│   │   └── xem_truc_tiep.py
+-│   ├── phan_xe/
+-│   │   ├── README.md
+-│   │   ├── __init__.py
+-│   │   ├── chua_ghep.py
+-│   │   ├── giao_dien.py
+-│   │   └── mo_phong.py
+-│   ├── __init__.py
+-│   └── main.py
+-├── web/
+-│   ├── dieu_khien_chuyen/
+-│   │   └── lenh.js
+-│   ├── phan_camera/
+-│   │   └── index.html
+-│   └── PHAN_XE.md
+-├── .gitignore
+-├── CAY_THU_MUC.txt
+-├── DANH_MUC_HAM.csv
+-├── HUONG_DAN_PHAN_CUNG.md
+-├── KIEM_CHUNG.md
+-├── README.md
+-├── SUA_CHUC_NANG_O_DAU.md
+-└── requirements.txt+PBL6_GhepTram/
++  .gitignore
++  BAT_DAU_TRIEN_KHAI.md
++  CAY_THU_MUC.txt
++  CHAY_THU_WEBCAM_USB.md
++  DANH_MUC_HAM.csv
++  HUONG_DAN_PHAN_CUNG.md
++  KIEM_CHUNG.md
++  README.md
++  README_CAMERA_GOC.md
++  SUA_CHUC_NANG_O_DAU.md
++  THAY_DOI_SO_VOI_ZIP.md
++  arduino/dieu_khien_he_thong/PHAN_XE.md
++  arduino/dieu_khien_he_thong/chan_va_gioi_han.h
++  arduino/dieu_khien_he_thong/dieu_khien_he_thong.ino
++  arduino/dieu_khien_he_thong/dong_co_xe.h
++  arduino/dieu_khien_he_thong/phan_camera.cpp
++  arduino/dieu_khien_he_thong/phan_camera.h
++  cau_hinh/camera.json
++  cau_hinh/lich_chay.json
++  cau_hinh/tuyen.json
++  cau_hinh/xe.json
++  esp32_line_3sensor_ultrasonic_avoid/CONTROL_REVIEW.md
++  esp32_line_3sensor_ultrasonic_avoid/ENCODER_MONITOR.md
++  esp32_line_3sensor_ultrasonic_avoid/README.md
++  esp32_line_3sensor_ultrasonic_avoid/RobotTypes.h
++  esp32_line_3sensor_ultrasonic_avoid/SONAR_FILTER_NOTES.md
++  esp32_line_3sensor_ultrasonic_avoid/esp32_line_3sensor_ultrasonic_avoid.ino
++  esp32_line_3sensor_ultrasonic_avoid/giao_tiep_pi.h
++  esp32_line_3sensor_ultrasonic_avoid/giao_tiep_pi_impl.h
++  giao_uoc_chung/GHEP_CODE.md
++  giao_uoc_chung/GIAO_THUC_PI_ESP32.md
++  giao_uoc_chung/LUONG_VA_HOP_DONG.md
++  giao_uoc_chung/PHAN_CONG.md
++  kiem_tra/chay_tat_ca.py
++  kiem_tra/test_dieu_phoi.py
++  kiem_tra/test_ghep_tram.py
++  kiem_tra/test_he_thong.py
++  kiem_tra/test_outbox.py
++  may_chu/__init__.py
++  may_chu/chay_server.py
++  mo_hinh/DAT_MODEL.md
++  patches/thay_doi_so_voi_hai_zip.patch
++  raspberry_pi/__init__.py
++  raspberry_pi/dau_vao/__init__.py
++  raspberry_pi/dau_vao/lenh_tu_web.py
++  raspberry_pi/dau_vao/lich_chay.py
++  raspberry_pi/dieu_phoi/__init__.py
++  raspberry_pi/dieu_phoi/bo_dieu_phoi.py
++  raspberry_pi/dieu_phoi/quan_ly_nhiem_vu.py
++  raspberry_pi/dieu_phoi/quy_tac.py
++  raspberry_pi/dieu_phoi/trang_thai.py
++  raspberry_pi/dung_chung/__init__.py
++  raspberry_pi/dung_chung/khoa_chuyen_dong.py
++  raspberry_pi/dung_chung/kieu_du_lieu.py
++  raspberry_pi/dung_chung/quan_ly_uno.py
++  raspberry_pi/ket_noi_server/__init__.py
++  raspberry_pi/ket_noi_server/gui_ket_qua.py
++  raspberry_pi/ket_noi_server/ket_noi.py
++  raspberry_pi/main.py
++  raspberry_pi/phan_camera/__init__.py
++  raspberry_pi/phan_camera/camera_mo_phong.py
++  raspberry_pi/phan_camera/camera_usb.py
++  raspberry_pi/phan_camera/cum_camera.py
++  raspberry_pi/phan_camera/dich_vu_camera.py
++  raspberry_pi/phan_camera/nhan_dien_benh.py
++  raspberry_pi/phan_camera/tac_vu.py
++  raspberry_pi/phan_camera/xem_truc_tiep.py
++  raspberry_pi/phan_xe/README.md
++  raspberry_pi/phan_xe/__init__.py
++  raspberry_pi/phan_xe/camera_tram.py
++  raspberry_pi/phan_xe/chua_ghep.py
++  raspberry_pi/phan_xe/giao_dien.py
++  raspberry_pi/phan_xe/hieu_chinh_tram.py
++  raspberry_pi/phan_xe/ket_noi_esp32.py
++  raspberry_pi/phan_xe/mo_phong.py
++  raspberry_pi/phan_xe/nhan_vach_do.py
++  raspberry_pi/phan_xe/xe_esp32.py
++  requirements.txt
++  tests/esp32_avoid/Arduino.h
++  tests/esp32_avoid/encoder_monitor.cpp
++  tests/esp32_avoid/pi_protocol.cpp
++  tests/esp32_avoid/prototype_order.cpp
++  tests/esp32_avoid/test.cpp
++  web/PHAN_XE.md
++  web/dieu_khien_chuyen/lenh.js
++  web/phan_camera/index.html
+--- goc/HUONG_DAN_PHAN_CUNG.md
++++ ghep/HUONG_DAN_PHAN_CUNG.md
+@@ -1,3 +1,5 @@
++> Bản hướng dẫn cũ được giữ để đối chiếu. Với xe ESP32 + camera trạm, ưu tiên README.md, BAT_DAU_TRIEN_KHAI.md và GIAO_THUC_PI_ESP32.md.
++
+ ## Chạy Pi thật
+ - `pip install -r requirements.txt`. Bộ Ultralytics ONNX này ưu tiên tính tương thích; cần benchmark lại trên Pi, không cam kết 12 ms.
+ - Copy model detect thật tới `mo_hinh/yolo26.onnx`. Không có model hay nhãn giả trong gói. Nếu model không phải Ultralytics detection, cần adapter riêng.
+--- goc/README.md
++++ ghep/README.md
+@@ -1,52 +1,51 @@
+-# Xe nhận diện bệnh lá — quét hai bên, AI chạy trên Pi
+-Camera USB → Raspberry Pi chạy YOLO26n ONNX → lưu JPEG + kết quả → web.
+-Có thể chạy cả hai tiến trình trên Pi: `raspberry_pi.main` chụp/nhận diện;
+-`may_chu.chay_server` chỉ lưu kết quả và phục vụ web, không nạp YOLO.
+-Giữ `server=http://127.0.0.1:8080` trong camera.json khi chạy chung Pi.
+-Để điện thoại truy cập, cho hai thiết bị cùng mạng và đặt `XE_BIND=0.0.0.0`
+-cho tiến trình web trong mạng LAN tin cậy; mở `http://IP_CUA_PI:8080`.
+-Hai tiến trình dùng cùng XE_TOKEN; không đưa token lên Git.
++# PBL6 — ghép xe ESP32 và camera hai bên tại trạm
+ 
+-## Quét tại trạm
+-Nhập Z (mm) ở mục **Độ cao quét ở trạm** rồi bấm **Lưu Z cho lượt quét kế tiếp**.
+-Đợi Pi xác nhận đã lưu. Lệnh chỉ lưu thông số trên Pi, không gọi Uno và không làm xe dừng giữa đường.
+-Nếu đang quét, cả hai ảnh của lượt hiện tại vẫn dùng cùng Z đã chốt. Z mới áp dụng từ lượt sau.
+-Pi giữ Z đã chọn qua lần khởi động lại; nếu chưa cài, dùng z_mac_dinh trong camera.json.
+-Đến trạm, xe phải dừng và khóa bánh: nâng đến Z đã chọn → chụp phải → quay trái → chụp trái.
+-Mỗi trạm có hai ảnh, không chia tầng. Pan 150°/30° là mốc thử chênh 120°.
+-Sau lượt quét, cụm camera về tư thế nghỉ trước khi xe đi tiếp.
+-Web có nút Quét phải → trái và Chụp 1 góc; chạy theo lịch dùng cùng cơ chế khi đến trạm.
+-Pi nhận diện từng ảnh tại chỗ; xe không đợi xác nhận upload.
+-**Đặt tư thế** là nút chỉnh tay riêng, có thể yêu cầu dừng xe; dùng **Lưu Z** nếu muốn xe chạy tiếp.
+-Web chỉ vẽ 9 lớp bệnh; lớp healthy vẫn có trong kết quả lưu trữ.
++Bản tích hợp từ hai ZIP người dùng cung cấp. Giữ thư mục xe ESP32, tests xe,
++firmware Uno, camera/YOLO/web/server; bổ sung adapter và nhận trạm. Xem
++`THAY_DOI_SO_VOI_ZIP.md` để biết chính xác file nào đổi, file nào giữ nguyên.
+ 
+-## Chạy với camera USB rời
+-Xem [CHAY_THU_WEBCAM_USB.md](CHAY_THU_WEBCAM_USB.md) để chạy ảnh và YOLO thật
+-trên Pi trong khi xe và cơ cấu chưa lắp; laptop chỉ mở web.
++## Đọc trước
++1. `BAT_DAU_TRIEN_KHAI.md`: thứ tự làm từng bước cho TV1/TV2.
++2. `giao_uoc_chung/GIAO_THUC_PI_ESP32.md`: giao tiếp và giữ dừng.
++3. `cau_hinh/xe.json`, `camera.json`, `tuyen.json`: cấu hình THỬ, chưa đo.
++4. `KIEM_CHUNG_TICH_HOP.md`: kiểm thử đã chạy và giới hạn.
++5. `README_CAMERA_GOC.md`: cách dùng camera/web bản cũ, đọc cùng ghi chú mới.
+ 
+-## Chạy mô phỏng hoàn toàn trên laptop
+-Từ thư mục gốc, Python3.10+, tạo venv/activate, `pip install Pillow`.
+-PowerShell: `$env:XE_TOKEN="thay-token-ngau-nhien-it-nhat-24-ky-tu"`
+-Terminal1: `python -m may_chu.chay_server`
+-Terminal2 cùng token: `python -m raspberry_pi.main`
+-Web http://127.0.0.1:8080. Bấm Bắt đầu chuyến: xe MÔ PHỎNG tới từng trạm, tự chụp/AI mô phỏng, tự gửi; không cần bấm chụp. Tạm dừng/tiếp tục/hủy và về/đổi tư thế/preview đều qua điều phối.
+-Model không có trong gói. Không xem kết quả mô phỏng là nhận diện thật.
+-Test: `python -m unittest discover -s kiem_tra` (server port8080 phải trống, chạy trong bản demo không có dữ liệu quan trọng).
++## Phần cứng
++- ESP32: motor bánh, 3 cảm biến line, 2 encoder và 3 siêu âm từ code xe.
++- Uno: Z + Pan/Tilt, giữ firmware camera gốc. Không ghép motor bánh vào Uno.
++- Camera USB cố định nhìn đường: nhận mốc trạm/END bằng OpenCV trên Pi.
++- Webcam USB trên cụm quay: chụp lá/YOLO theo bản backup. Hai thiết bị riêng.
++- Pi Camera CSI chưa được khôi phục trong gói này; muốn dùng cần adapter riêng.
++- Một cổng Serial cho ESP32, một cổng khác cho Uno. GND/nguồn theo thiết kế thực.
+ 
+-## Nguồn yêu cầu
+-Web và lịch chỉ đưa Lenh vào hàng đợi. dieu_phoi/ là nơi duy nhất quyết định bước tiếp. Phần camera/xe nhận việc, trả SuKien có mã tương ứng. Gửi ảnh và mạng nằm ở worker riêng; không chạy YOLO/HTTP trong vòng điều phối.
+-Lịch tại cau_hinh/lich_chay.json mặc định tắt. Khi bật: mỗi slot/ngày phát một lần, không bù giờ đã lỡ; restart không tự resume chuyến đang dang dở. Nếu bận, lệnh lịch có thể bị từ chối, không tự chạy muộn.
++## Thử ngay trên laptop (không điều khiển phần cứng)
++Python >=3.10; tạo venv và activate. Cài `pip install Pillow tzdata`.
++PowerShell, cả hai terminal đặt cùng token:
++```powershell
++$env:XE_TOKEN="thay-bang-token-ngau-nhien-it-nhat-24-ky-tu"
++```
++Terminal server:
++```powershell
++python -m may_chu.chay_server
++```
++Terminal Pi mô phỏng:
++```powershell
++python -m raspberry_pi.main --che-do mo-phong
++```
++Mở http://127.0.0.1:8080, nhập token, Kết nối, Bắt đầu chuyến.
++Danh sách mặc định tram_01…tram_06; mỗi trạm hai ảnh giả; sau cùng có DEN_END.
++Không coi ảnh/AI/motor mô phỏng là đã chạy phần cứng thật.
++Nếu cổng 8080 đang có server khác, dừng server đó trước khi thử.
+ 
+-## Chạy phần cứng
+-Xem HUONG_DAN_PHAN_CUNG.md. Chốt chân, nguồn, cơ khí và giới hạn trước khi bật DA_XAC_NHAN/phan_cung_da_xac_nhan. Đặt YOLO26n ONNX đã train 10 lớp tại `mo_hinh/yolo26.onnx` trên Pi; cài requirements và cấu hình camera USB.
+-Bạn kia phải triển khai GiaoDienXe và thay XeChuaGhep tại main.py. Mặc định phần xe thật báo chưa ghép và từ chối chuyển động, KHÔNG giả xác nhận dừng. Muốn thử camera riêng trên bàn, viết adapter bench có quy trình xác nhận riêng, không bật mô phỏng để thử thiết bị thật.
+-Firmware Uno hiện có camera, chưa code motor bánh. Một .ino/Serial/parser chung. Bạn kia thêm module bánh theo hợp đồng, không ghi đè toàn bộ.
+-
+-## Chính sách
+-Chụp một góc đã đặt. Chỉ chỉnh Z/servo khi xe khóa. Đổi góc xong giữ tạm dừng; Tiếp tục mới đi. Tạm dừng giữ tiến độ, Hủy và về bỏ tuyến còn lại. Khi tạm dừng giữa chụp có thể chụp lại trạm đó khi tiếp tục; ảnh có ID riêng, không đếm lá duy nhất.
+-Hủy YOLO không ngắt native inference tức thì: chặn bước sau, bỏ phản hồi cũ và chờ worker nhả tài nguyên. Hủy/về không được chạy xe khi camera cũ còn bận. Nếu quá hạn vào LOI, không tự resume.
+-Tư thế trước khi cho phép xe di chuyển phải được xác nhận phù hợp cơ khí. Quét thành công tự về tư thế nghỉ. Với chụp tay hoặc quét bị hủy/lỗi, module xe phải từ chối di chuyển nếu tư thế không phù hợp phạm vi vận hành đã chốt.
+-
+-## Lưu trữ
+-Ảnh gốc + JSON lưu tạm Pi, gửi qua outbox rồi xóa sau ACK server. Web dùng SQLite + ảnh JPEG. Khi mất đường tới web, Pi vẫn quét và nhận diện tại chỗ nếu đã có nhiệm vụ; kết quả chờ gửi lại. Nếu web chạy ngay trên Pi qua loopback thì Wi-Fi mất chỉ ảnh hưởng điện thoại truy cập. Preview RAM1frame, không lưu video/YOLO live. Kiểm tra dung lượng ảnh chờ trước từng lần chụp, chưa chính sách dọn lịch sử server. API trạng thái hiện trả30 bản ghi gần nhất, chưa trang lịch sử phân trang.
+-Lệnh đã nhận không tự replay sau crash. Chuyến chưa có cơ chế phục hồi tự động sau restart. Web HTML/JS + HTTP polling, không phải React/WebSocket. Token chung là bản demo LAN, cần phân quyền/TLS trước Internet.
++## Tuyến và giới hạn
++- START là xác nhận người vận hành, không phải camera tự nhận START.
++- Trạm: mốc đỏ; END: mốc xanh dương riêng. Đây là quy ước mới phải làm ngoài thực tế.
++- Không dán đỏ phủ mất line đen; có thể bố trí hai mảng hai bên line, cần thử camera/cảm biến.
++- Trạm không mã: đếm theo thứ tự. Không phát hiện chắc chắn mọi trường hợp bỏ sót trạm.
++- Xe thật chỉ chạy toàn tuyến 6 trạm; không nhảy trạm và chưa có đường về.
++- Kết thúc: đi tới END, xác nhận HOLD/QUIET rồi mới kết thúc; không suy END từ mất line.
++- Khởi động lại giữa chuyến không tự phục hồi tiến độ. Đưa về START, xác nhận lại.
++- Sau khi hoàn thành END, muốn chuyến mới: đưa xe về START và khởi động lại/xác nhận lại.
++- Lịch mặc định tắt. Có thể khởi chạy một chuyến đã được xác nhận START; không tự quay về để chạy lịch hằng ngày.
++- Cấu hình phần cứng mặc định khóa. Không chỉ đổi cờ true rồi chạy xe trên đất.
+--- goc/SUA_CHUC_NANG_O_DAU.md
++++ ghep/SUA_CHUC_NANG_O_DAU.md
+@@ -1,21 +1,21 @@
+-# Bản đồ sửa code
++# Sửa chức năng ở đâu?
+ | Muốn sửa | File |
+ |---|---|
+-| Khi user bấm dừng/về/đổi góc thì thứ tự ra sao | raspberry_pi/dieu_phoi/bo_dieu_phoi.py |
+-| Trạng thái nào cho phép lệnh nào | raspberry_pi/dieu_phoi/quy_tac.py |
+-| Danh sách trạng thái | raspberry_pi/dieu_phoi/trang_thai.py |
+-| Tiến độ trạm/chuyến | raspberry_pi/dieu_phoi/quan_ly_nhiem_vu.py |
+-| Lịch | cau_hinh/lich_chay.json, dau_vao/lich_chay.py |
+-| Giao diện xe để bạn kia implement | raspberry_pi/phan_xe/giao_dien.py |
+-| Công việc camera ở nền/hủy | raspberry_pi/phan_camera/dich_vu_camera.py |
+-| Chụp một ảnh và gắn metadata | raspberry_pi/phan_camera/tac_vu.py |
+-| Góc/Z | raspberry_pi/phan_camera/cum_camera.py và arduino/phan_camera.cpp |
+-| Đọc webcam USB, kích thước ảnh | raspberry_pi/phan_camera/camera_usb.py |
+-| Model/YOLO | raspberry_pi/phan_camera/nhan_dien_benh.py |
+-| Preview | raspberry_pi/phan_camera/xem_truc_tiep.py |
+-| Serial | raspberry_pi/dung_chung/quan_ly_uno.py |
+-| Gửi lại ảnh khi mất mạng | raspberry_pi/ket_noi_server/gui_ket_qua.py |
+-| Nhận/gửi HTTP ở nền | raspberry_pi/ket_noi_server/ket_noi.py |
+-| API và database | may_chu/chay_server.py |
+-| Nút camera | web/phan_camera/index.html |
+-| Nút nhiệm vụ xe | web/dieu_khien_chuyen/lenh.js |
++| PD/bám line/encoder/siêu âm/cua | esp32_line_3sensor_ultrasonic_avoid/*.ino |
++| Lệnh Pi, giữ dừng, watchdog, giới hạn PWM cuối | giao_tiep_pi.h + giao_tiep_pi_impl.h |
++| Serial ESP32 | raspberry_pi/phan_xe/ket_noi_esp32.py |
++| Vùng đỏ/END, màu và hình dạng | nhan_vach_do.py + cau_hinh/xe.json |
++| Camera trạm, frame mới | camera_tram.py |
++| Tiếp cận/dừng/rời trạm | xe_esp32.py |
++| Thứ tự 6 trạm/END | cau_hinh/tuyen.json |
++| Quyết định sau chụp/lỗi/tạm dừng | dieu_phoi/bo_dieu_phoi.py |
++| Góc phải/trái, Z, tư thế về | camera.json.quet |
++| Trình tự chụp hai bên | phan_camera/tac_vu.py |
++| Model/YOLO | phan_camera/nhan_dien_benh.py + mo_hinh/ |
++| Camera lá USB | phan_camera/camera_usb.py |
++| Serial Uno | dung_chung/quan_ly_uno.py |
++| Chân và chuyển động Z/servo | arduino/dieu_khien_he_thong/ |
++| Lưu ảnh/gửi lại | ket_noi_server/gui_ket_qua.py |
++| API/SQLite | may_chu/chay_server.py |
++| Giao diện | web/ |
++| Cách nối module | raspberry_pi/main.py |
+--- goc/cau_hinh/camera.json
++++ ghep/cau_hinh/camera.json
+@@ -25,5 +25,6 @@
+     "index": 0,
+     "width": 1280,
+     "height": 720
+-  }
+-}
++  },
++  "cho_di_tiep_khi_loi_ai": false
++}--- goc/cau_hinh/lich_chay.json
++++ ghep/cau_hinh/lich_chay.json
+@@ -1 +1,18 @@
+-{"bat": false, "mui_gio": "Asia/Ho_Chi_Minh", "lich": [{"id":"buoi_sang", "gio":"08:00", "tram":["tram_01","tram_02"]}]}
++{
++  "bat": false,
++  "mui_gio": "Asia/Ho_Chi_Minh",
++  "lich": [
++    {
++      "id": "buoi_sang",
++      "gio": "08:00",
++      "tram": [
++        "tram_01",
++        "tram_02",
++        "tram_03",
++        "tram_04",
++        "tram_05",
++        "tram_06"
++      ]
++    }
++  ]
++}--- goc/giao_uoc_chung/GHEP_CODE.md
++++ ghep/giao_uoc_chung/GHEP_CODE.md
+@@ -1,3 +1,5 @@
++> Bản hướng dẫn cũ được giữ để đối chiếu. Với xe ESP32 + camera trạm, ưu tiên README.md, BAT_DAU_TRIEN_KHAI.md và GIAO_THUC_PI_ESP32.md.
++
+ # Giao diện tích hợp
+ 1. Đọc raspberry_pi/phan_xe/giao_dien.py, triển khai cùng chữ ký.
+ 2. Phát SuKien(ma,loai,data). DA_DUNG/DEN_TRAM/DA_VE phải khớp mã nhận, chỉ phát sau đứng yên và khóa lệnh bánh. LOI_XE phát ngay khi không chắc chắn.
+--- goc/giao_uoc_chung/LUONG_VA_HOP_DONG.md
++++ ghep/giao_uoc_chung/LUONG_VA_HOP_DONG.md
+@@ -1,3 +1,5 @@
++> Bản hướng dẫn cũ được giữ để đối chiếu. Với xe ESP32 + camera trạm, ưu tiên README.md, BAT_DAU_TRIEN_KHAI.md và GIAO_THUC_PI_ESP32.md.
++
+ # Luồng và hợp đồng
+ ## Tự động
+ Lịch hoặc web -> Lenh BAT_DAU_CHUYEN -> điều phối -> xe.di_den -> DEN_TRAM (đã dừng/khóa) -> camera.bat_dau -> CAMERA_XONG -> lưu outbox -> trạm tiếp. Không chờ upload xong mới đi; outbox xử lý độc lập. Khi vùng lưu đầy, công việc camera báo lỗi và giữ xe dừng.
+--- goc/giao_uoc_chung/PHAN_CONG.md
++++ ghep/giao_uoc_chung/PHAN_CONG.md
+@@ -1,5 +1,8 @@
+-# Ai sửa đâu
+-- M: phan_camera/, arduino/phan_camera.cpp+h, web/phan_camera/, cấu hình camera và model.
+-- Bạn kia: phan_xe/, module dong_co_xe.h/cpp, đường đi/tuyến về, xác nhận xe dừng.
+-- Chung: dieu_phoi/, kiểu lệnh/sự kiện, quản lý Uno, .ino và bảng chân. Chọn một người giữ chính và review trước merge.
+-- Server: giữ API và lưu trữ, không viết quyết định chuyển động ở server/web.
++# Phân công
++- TV1: giữ thuật toán xe ESP32; hiệu chỉnh encoder, tốc độ, quãng dừng/cua;
++  giao tiếp Pi và HOLD/QUIET/watchdog; xác nhận dừng không thay bằng ACK.
++- TV2: camera trạm/OpenCV, adapter Pi, Z/Pan/Tilt/Uno, ảnh/YOLO, outbox/server/web.
++- Cả hai: thống nhất giao thức, mẫu mốc/END, nguồn/E-stop, thử một trạm rồi cả tuyến.
++- Không mở thêm Serial ESP32 ở file khác hoặc để hai parser đọc tranh nhau.
++- Không dùng Uno điều khiển bánh trong bản ghép này. dong_co_xe.h/PHAN_XE.md
++  trong thư mục Uno là di sản gốc để đối chiếu, không phải phần xe đang chạy.
+--- goc/kiem_tra/test_he_thong.py
++++ ghep/kiem_tra/test_he_thong.py
+@@ -43,8 +43,8 @@
+                 )
+             )
+             api("/api/lenh", {"loai": "DAT_Z_QUET", "z": 42})
+-            api("/api/lenh", {"loai": "BAT_DAU_CHUYEN", "tram": ["tram_01", "tram_02"]})
+-            for _ in range(240):
++            api("/api/lenh", {"loai": "BAT_DAU_CHUYEN", "tram": [f"tram_{i:02}" for i in range(1,7)]})
++            for _ in range(600):
+                 jobs = api("/api/trang_thai")["jobs"]
+                 images = []
+                 for j in jobs:
+@@ -52,9 +52,15 @@
+                         images += (
+                             json.loads(j["result"]).get("ket_qua", {}).get("anh", [])
+                         )
+-                if len([a for a in images if a["tram"] == "tram_01"]) >= 2:
++                ended=any(j['result'] and json.loads(j['result']).get('ket_qua',{}).get('ket_thuc_chuyen') for j in jobs)
++                if len(images)==12 and ended:
+                     break
+                 time.sleep(0.1)
++            self.assertTrue(ended, 'Chưa hoàn tất END')
++            self.assertEqual(len(images),12)
++            for i in range(1,7):
++                pair=[a for a in images if a['tram']==f'tram_{i:02}']
++                self.assertEqual({a['ben'] for a in pair},{'phai','trai'})
+             first = [a for a in images if a["tram"] == "tram_01"]
+             self.assertEqual(len(first), 2)
+             self.assertEqual([a["ben"] for a in sorted(first, key=lambda a:a["time"])], ["phai", "trai"])
+--- goc/raspberry_pi/dieu_phoi/bo_dieu_phoi.py
++++ ghep/raspberry_pi/dieu_phoi/bo_dieu_phoi.py
+@@ -60,6 +60,8 @@
+                     "Lỗi đã chốt: kiểm tra và khởi động lại trước khi di chuyển"
+                 )
+             kiem_tra(l, self.state)
++            if hasattr(self.xe,'bat_dau_tuyen') and l.loai=='HUY_VA_VE':
++                raise ValueError('Chưa có tuyến về; dùng Tạm dừng để giữ xe tại chỗ')
+             if l.loai in {"DUNG", "TAM_DUNG", "HUY_VA_VE"}:
+                 if self.lenh:
+                     self._ket_qua(self.lenh.ma, loi="Bị thay thế bởi yêu cầu dừng/hủy")
+@@ -70,6 +72,12 @@
+                     self.nv.huy()
+                 self._dung("ve" if l.loai == "HUY_VA_VE" else "nghi")
+                 return
++            # Adapter xe thật chỉ hỗ trợ tuyến một chiều đã chốt.
++            if hasattr(self.xe, 'bat_dau_tuyen'):
++                if l.loai in {'DI_DEN_TRAM','HUY_VA_VE'}:
++                    raise ValueError('Chưa có tuyến về/định vị để nhảy trạm; dùng Tạm dừng')
++                if l.loai=='BAT_DAU_CHUYEN':
++                    self.xe.bat_dau_tuyen(l.tham_so.get('tram'))
+             self.lenh = l
+             if l.loai in CAMERA:
+                 self.auto = False
+@@ -85,7 +93,7 @@
+                 self._ket_qua(l.ma, {"chap_nhan_di_tram": True})
+                 self.lenh = None
+             elif l.loai == "TIEP_TUC":
+-                if not self.nv.hien_tai():
++                if not self.nv.hien_tai() and not (self.nv.ma_chuyen and hasattr(self.xe,"den_end")):
+                     raise ValueError("Không có nhiệm vụ để tiếp tục")
+                 self._di_tiep()
+                 self._ket_qua(l.ma, {"tiep_tuc": True})
+@@ -94,7 +102,7 @@
+             self._ket_qua(l.ma, loi=str(e))
+             if self.lenh is l:
+                 self.lenh = None
+-            if self.state in {T.DANG_DUNG, T.DANG_DI, T.DANG_VE}:
++            if self.state in {T.DANG_DUNG, T.DANG_DI, T.DANG_DI_END, T.DANG_VE}:
+                 self.loi(str(e))
+ 
+     def _di_tiep(self):
+@@ -102,7 +110,12 @@
+             raise RuntimeError("Camera chưa kết thúc công việc cũ")
+         tram = self.nv.hien_tai()
+         if tram is None:
+-            self.state = T.SAN_SANG
++            if hasattr(self.xe,'den_end'):
++                self.state=T.DANG_DI_END
++                self.han=time.monotonic()+300
++                self.xe.den_end(self._moi())
++            else:
++                self.state = T.SAN_SANG
+             return
+         self.state = T.DANG_DI
+         self.han = time.monotonic() + 300
+@@ -146,6 +159,13 @@
+                     self.state = T.TAM_DUNG
+             elif e.loai == "CAMERA_LOI":
+                 self.loi(str(e.du_lieu))
++            elif e.loai == "DEN_END" and self.state == T.DANG_DI_END:
++                if not self.xe.da_khoa():
++                    raise RuntimeError('END chưa xác nhận giữ dừng')
++                self._ket_qua(e.ma, {'ket_thuc_chuyen':True,'vi_tri':'END'})
++                self.nv.huy()
++                self.auto=False
++                self.state=T.SAN_SANG
+             elif e.loai == "DA_VE" and self.state == T.DANG_VE:
+                 if self.lenh:
+                     self._ket_qua(self.lenh.ma, {"da_ve": True})
+@@ -176,7 +196,7 @@
+                         self._ket_qua(self.lenh.ma, {"da_dung": True})
+                         self.lenh = None
+             if (
+-                self.state in {T.DANG_DUNG, T.DANG_DI, T.DANG_CAMERA, T.DANG_VE}
++                self.state in {T.DANG_DUNG, T.DANG_DI, T.DANG_DI_END, T.DANG_CAMERA, T.DANG_VE}
+                 and time.monotonic() > self.han
+             ):
+                 self.loi("Quá thời gian cho phép")
+--- goc/raspberry_pi/dieu_phoi/quy_tac.py
++++ ghep/raspberry_pi/dieu_phoi/quy_tac.py
+@@ -16,7 +16,7 @@
+         raise ValueError("Đang lỗi: kiểm tra và khởi động lại, không tự resume")
+     if state in {T.DANG_DUNG, T.DANG_CAMERA}:
+         raise ValueError("Đang xử lý; chỉ nhận dừng/hủy")
+-    if state in {T.DANG_DI, T.DANG_VE} and lenh.loai in {
++    if state in {T.DANG_DI, T.DANG_DI_END, T.DANG_VE} and lenh.loai in {
+         "BAT_DAU_CHUYEN",
+         "DI_DEN_TRAM",
+         "TIEP_TUC",
+--- goc/raspberry_pi/dieu_phoi/trang_thai.py
++++ ghep/raspberry_pi/dieu_phoi/trang_thai.py
+@@ -7,5 +7,6 @@
+     DANG_DUNG = "DANG_DUNG"
+     TAM_DUNG = "TAM_DUNG"
+     DANG_CAMERA = "DANG_CAMERA"
++    DANG_DI_END = "DANG_DI_END"
+     DANG_VE = "DANG_VE"
+     LOI = "LOI"
+--- goc/raspberry_pi/main.py
++++ ghep/raspberry_pi/main.py
+@@ -6,6 +6,9 @@
+ from .dung_chung.khoa_chuyen_dong import KhoaChuyenDong
+ from .phan_xe.mo_phong import XeMoPhong
+ from .phan_xe.chua_ghep import XeChuaGhep
++from .phan_xe.xe_esp32 import XeESP32
++from .phan_xe.ket_noi_esp32 import KetNoiESP32
++from .phan_xe.camera_tram import CameraTram
+ from .phan_camera.camera_mo_phong import CameraMoPhong
+ from .phan_camera.camera_usb import CameraUSB
+ from .phan_camera.cum_camera import CumCamera
+@@ -26,15 +29,31 @@
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--che-do", choices=("mo-phong", "webcam", "xe-that"))
+     parser.add_argument("--camera-index", type=int)
++    parser.add_argument('--xac-nhan-start',action='store_true',help='Đã đặt xe tại START; chỉ cho một chuyến thật')
+     args = parser.parse_args()
+     mode = args.che_do or ("mo-phong" if cfg["mo_phong"] else "xe-that")
+     fake = mode == "mo-phong"
+     simulated_motion = mode != "xe-that"
+     index = cfg["camera_usb"]["index"] if args.camera_index is None else args.camera_index
+-    if index < 0:
++    if isinstance(index,int) and index < 0:
+         parser.error("--camera-index phải >= 0")
+     if mode == "xe-that" and cfg["phan_cung_da_xac_nhan"] == False:
+         raise RuntimeError("Chưa xác nhận phần cứng")
++    xe_cfg=json.loads((ROOT/'cau_hinh/xe.json').read_text())
++    tuyen=json.loads((ROOT/'cau_hinh/tuyen.json').read_text())
++    if mode=='xe-that':
++        if not xe_cfg['da_hieu_chinh']:
++            raise RuntimeError('Chưa hiệu chỉnh mốc, camera, tốc độ và quãng dừng trong xe.json')
++        if not args.xac_nhan_start:
++            raise RuntimeError('Đặt xe tại START và dùng --xac-nhan-start')
++        leaf=index
++        tram=xe_cfg['camera']['device']
++        def device_key(x):
++            return str(Path('/dev/video'+str(x) if isinstance(x,int) else x).resolve())
++        if device_key(leaf)==device_key(tram):
++            raise RuntimeError('Camera trạm và camera lá phải là hai thiết bị riêng')
++        if cfg['serial']==xe_cfg['serial']:
++            raise RuntimeError('Uno và ESP32 phải là hai cổng Serial riêng')
+     events = queue.SimpleQueue()
+     commands = queue.PriorityQueue()
+     count = itertools.count()
+@@ -54,9 +73,16 @@
+     service = None
+     xe = None
+     try:
+-        xe = (
+-            XeMoPhong(events.put) if simulated_motion else XeChuaGhep()
+-        )  # BẠN KIA: thay adapter thật tại đây
++        if simulated_motion:
++            xe=XeMoPhong(events.put)
++        else:
++            net_xe=KetNoiESP32(xe_cfg['serial'])
++            try:
++                cam_tram=CameraTram(xe_cfg)
++                xe=XeESP32(net_xe,cam_tram,xe_cfg,tuyen,events.put,args.xac_nhan_start)
++            except Exception:
++                net_xe.close()
++                raise
+         khoa = KhoaChuyenDong(xe)
+         uno.check = khoa.kiem_tra
+         ai = NhanDien(str(ROOT / cfg["model"]), fake)
+@@ -97,7 +123,7 @@
+                 except queue.Empty:
+                     break
+             dp.tick()
+-            net.status = dict(dp.trang_thai(), mo_phong=fake, mo_phong_chuyen_dong=simulated_motion, che_do=mode, anh_cho_gui=outbox.so_anh())
++            net.status = dict(dp.trang_thai(), xe_san_sang=xe.da_khoa(), mo_phong=fake, mo_phong_chuyen_dong=simulated_motion, che_do=mode, anh_cho_gui=outbox.so_anh())
+             time.sleep(0.02)
+     finally:
+         if xe:
+--- goc/raspberry_pi/phan_camera/tac_vu.py
++++ ghep/raspberry_pi/phan_camera/tac_vu.py
+@@ -50,6 +50,8 @@
+             except Exception as e:
+                 loi = f"Nhận diện trên Pi thất bại: {e}"
+             self.luu({"id": aid, "ket_qua": {"anh": [a]}, "loi": loi})
++            if loi and not self.cfg.get('cho_di_tiep_khi_loi_ai',False):
++                raise RuntimeError(loi)
+         finally:
+             tmp.unlink(missing_ok=True)
+         self.khoa.kiem_tra()
+@@ -71,7 +73,7 @@
+             q = self.cfg["quet"]
+             ids = []
+             if self.cum.tu_the_hien_tai is None:
+-                self.cum.home()
++                self.cum.home()  # Home chỉ khi chưa biết gốc; kiểm tra cơ khí trên bàn trước.
+             for ben in ("phai", "trai"):
+                 self.cum.tu_the(x["z"], q["pan_" + ben], q["tilt"])
+                 ids.append(self._chup(x, ma_quet, ben))
+--- goc/raspberry_pi/phan_xe/mo_phong.py
++++ ghep/raspberry_pi/phan_xe/mo_phong.py
+@@ -22,6 +22,10 @@
+         self.khoa = False
+         self.pending = (time.monotonic() + 0.2, SuKien(ma, "DA_VE"))
+ 
++    def den_end(self, ma):
++        self.khoa=False
++        self.pending=(time.monotonic()+0.1,SuKien(ma,'DEN_END'))
++
+     def da_khoa(self):
+         return self.khoa
+ 
+--- goc/requirements.txt
++++ ghep/requirements.txt
+@@ -3,3 +3,6 @@
+ ultralytics>=8.4
+ onnxruntime>=1.20,<2
+ tzdata
++
++# Pi có thể dùng python3-opencv từ apt với venv --system-site-packages.
++opencv-python>=4.8,<5
+--- goc/web/dieu_khien_chuyen/lenh.js
++++ ghep/web/dieu_khien_chuyen/lenh.js
+@@ -1,5 +1,5 @@
+ // Chỉ gửi ý định; không gọi motor hay đổi servo trực tiếp.
+-const box=document.createElement('section');box.innerHTML='<h2>Nhiệm vụ xe</h2><label>Trạm (phân cách dấu phẩy) <input id="stations" value="tram_01,tram_02"></label><div id="tripbuttons"></div><p>Trong mô phỏng xe tự đến trạm. Xe thật cần module của bạn làm xe.</p>';
++const box=document.createElement('section');box.innerHTML='<h2>Nhiệm vụ xe</h2><label>Trạm (phân cách dấu phẩy) <input id="stations" value="tram_01,tram_02,tram_03,tram_04,tram_05,tram_06"></label><div id="tripbuttons"></div><p>Xe thật: xác nhận START trước khi chạy; chỉ chạy đủ tuyến cấu hình. Chưa hỗ trợ nhảy trạm hoặc Hủy và về.</p>';
+ document.body.insertBefore(box,document.querySelector('section'));
+ for(const [type,label] of [['BAT_DAU_CHUYEN','Bắt đầu chuyến'],['TAM_DUNG','Tạm dừng'],['TIEP_TUC','Tiếp tục'],['HUY_VA_VE','Hủy và về'],['DI_DEN_TRAM','Đến trạm đầu trong ô']]){
+  const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{try{const stations=document.getElementById('stations').value.split(',').map(x=>x.trim()).filter(Boolean);await api('/api/lenh',{loai:type,tram:type==='DI_DEN_TRAM'?stations[0]:stations});await refresh()}catch(e){alert(e.message)}};document.getElementById('tripbuttons').append(b);
+--- goc/esp32_line_3sensor_ultrasonic_avoid/esp32_line_3sensor_ultrasonic_avoid.ino
++++ ghep/esp32_line_3sensor_ultrasonic_avoid/esp32_line_3sensor_ultrasonic_avoid.ino
+@@ -3,6 +3,7 @@
+ #include <math.h>
+ #include <string.h>
+ #include "RobotTypes.h"
++#include "giao_tiep_pi.h"
+ 
+ // =====================================================
+ // ESP32 CORE 3.x
+@@ -409,6 +410,14 @@
+ }
+ 
+ void applyMotorPWM(int left, int right) {
++  // Cửa chặn cuối: mọi nhánh điều khiển đều phải qua đây.
++  if (PI_CONTROL_ENABLED) {
++    if (piHeld || piFault) left = right = 0;
++    else {
++      left = constrain(left, -piSpeedCap, piSpeedCap);
++      right = constrain(right, -piSpeedCap, piSpeedCap);
++    }
++  }
+   left = constrain(left, -255, 255);
+   right = constrain(right, -255, 255);
+   setMotor(IN1, IN2, ENA, left);
+@@ -1561,7 +1570,10 @@
+ 
+ // Keep the public control() entry point for loop/tests. Monitoring follows ALL
+ // early-return branches from updateControl, so a newly requested stop wins.
++#include "giao_tiep_pi_impl.h"
++
+ void control() {
++  if (piBeforeControl()) return;
+   updateControl();
+   if (mode != MANUAL && mode != ABORTED) {
+     checkEncoderStall(millis());
+@@ -1615,6 +1627,10 @@
+ void handleCommand(String cmd) {
+   cmd.trim();
+   cmd.toUpperCase();
++  if (PI_CONTROL_ENABLED && !piInternal && !(cmd == "D") && !(cmd == "E")) {
++    logMessage("PI_MODE", "Legacy movement disabled; use Pi protocol. E-stop is hardware.");
++    return;
++  }
+ 
+   if (cmd == "S" || cmd == "M") {
+     setMode(MANUAL, "STOP_COMMAND");
+@@ -1739,7 +1755,7 @@
+   static uint32_t lastByteAt = 0;
+   auto dispatch = [&]() {
+     if (overflow) logMessage("COMMAND", "COMMAND_TOO_LONG");
+-    else if (length) { buffer[length] = '\0'; handleCommand(String(buffer)); }
++    else if (length) { buffer[length] = '\0'; if (!piHandle(buffer)) handleCommand(String(buffer)); }
+     length = 0; overflow = false;
+   };
+   // Bounded parsing; never wait synchronously for a newline.

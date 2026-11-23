@@ -15,6 +15,7 @@ RobotApp::RobotApp() : motor_(ctx_),
   avoidance_(ctx_, motor_, safety_, sonarDriver_, logger_, fsm_, motion_),
   telemetry_(ctx_, logger_, encoder_, motion_, sonarDriver_, lineSensor_),
   monitor_(ctx_, encoder_, logger_, telemetry_, safety_),
+  pi_(ctx_, motor_, encoder_, sonarDriver_, fsm_, *this),
   serial_(ctx_, telemetry_, logger_, *this),
   scheduler_(ctx_) {}
 
@@ -106,6 +107,7 @@ void RobotApp::updateControl() {
 }
 
 void RobotApp::control() {
+  if (pi_.beforeControl()) return;
   updateControl();
   if (ctx_.mode != MANUAL && ctx_.mode != ABORTED) {
     monitor_.checkEncoderStall(millis());
@@ -114,6 +116,7 @@ void RobotApp::control() {
 }
 
 void RobotApp::commandStop() {
+    if(ctx_.pi.enabled){ pi_.hold(ctx_.pi.ticket);ctx_.pi.fault=true;return; }
     fsm_.setMode(MANUAL, "STOP_COMMAND");
     motor_.stopMotors();
     logger_.logMessage("STOP", "STOP / MANUAL");}

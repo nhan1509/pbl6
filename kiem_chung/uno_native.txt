@@ -1,0 +1,10 @@
+PASS uncalibrated config blocks main motion; no automatic HOME
+PASS SET_ZERO no motion, unused A2/A3/A4, POSE limits, STOP, heartbeat, phase order
+PASS SET_ZERO no motion, unused A2/A3/A4, POSE limits, STOP, heartbeat, phase order
+PASS host syntax: thu_servo
+PASS bench behavior: thu_servo
+PASS host syntax: thu_stepper
+PASS bench behavior: thu_stepper
+PASS host syntax: hieu_chuan_z
+PASS bench behavior: hieu_chuan_z
+PASS manual all-axis commands, simultaneous updates, stop, unused A2/A3/A4 and timeout

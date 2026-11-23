@@ -1,11 +1,7 @@
 // Regression for Arduino .ino preprocessing: generated declarations appear
 // before sketch globals/functions, but after the sketch's header includes.
 #include <Arduino.h>
-#ifdef PBL6_MODULAR
-#include "../../PBL6_Autonomous_Car/test/support/LegacyAdapter.h"
-#else
-#include "../../PBL6_Autonomous_Car/test/fixtures/RobotTypes.h"
-#endif
+#include "../../esp32_line_3sensor_ultrasonic_avoid/RobotTypes.h"
 
 Sensors readRaw();
 ClearanceState sonarClearance(uint8_t i);

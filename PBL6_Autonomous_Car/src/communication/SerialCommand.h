@@ -7,6 +7,8 @@ class Logger;
 class CommandActions {
 public:
   virtual ~CommandActions() = default;
+  virtual bool commandPi(char*) { return false; }
+  virtual bool piCommandsOnly() const { return false; }
   virtual void commandStop() = 0;
   virtual void commandAuto() = 0;
   virtual void commandManual(char command) = 0;

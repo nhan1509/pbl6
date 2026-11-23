@@ -1,0 +1,8 @@
+pyserial>=3.5,<4
+Pillow>=10,<13
+ultralytics>=8.4
+onnxruntime>=1.20,<2
+tzdata
+
+# Pi có thể dùng python3-opencv từ apt với venv --system-site-packages.
+opencv-python>=4.8,<5

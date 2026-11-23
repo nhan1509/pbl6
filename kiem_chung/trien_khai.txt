@@ -1,0 +1,16 @@
+OK: complete Pi release installed at /tmp/tmpjzn_y6_l/pi
+Backup: /tmp/tmpjzn_y6_l/PBL6_backup_full_20261122_220251_828187
+Kept model, venv, photos/data and working USB camera.
+RUN: cd /tmp/tmpjzn_y6_l/pi && bash chay_full.sh
+
+PASS Pi deployment, backups, preserved assets/camera, token sync, idempotence
+PASS unsafe ZIP rejected before writing
+COM3 Intel
+COM4 FIREPHX
+COM5 CP2102
+Uploading uno on COM4
+COM3 Intel
+COM4 FIREPHX
+COM5 CP2102
+Uploading esp32 on COM5
+PASS board USB identification and correct PlatformIO projects

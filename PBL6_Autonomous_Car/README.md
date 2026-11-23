@@ -1,3 +1,5 @@
+> BẢN GHÉP PI: đọc [docs/GHEP_VOI_PI.md](docs/GHEP_VOI_PI.md). PlatformIO mặc định bật Pi; lệnh A/F cũ không cấp quyền chạy. Tài liệu gốc dưới đây mô tả chế độ độc lập.
+
 # PBL6 Autonomous Car
 
 ## Board và PlatformIO

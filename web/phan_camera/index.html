@@ -1,0 +1,43 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Cụm camera lá</title>
+<style>body{font:17px system-ui;background:#edf5f0;color:#173c30;max-width:900px;margin:25px auto;padding:16px}section{background:white;padding:20px;border-radius:14px;margin:15px 0}button,input{font:inherit;padding:10px;margin:5px}button{background:#176f55;color:white;border:0;border-radius:8px;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%}small{display:block}</style>
+<h1>Cụm camera nhận diện bệnh lá</h1><p>Pi Camera · Trục Z · Pan/Tilt</p><section><label>Token <input id="token" type="password"></label><button id="connect">Kết nối</button><p id="status">Chưa kết nối</p><small>Chế độ webcam: ảnh USB và AI thật; xe và Z/Pan/Tilt mô phỏng. Webcam không tự đổi hướng khi chưa có cơ cấu. Lệnh đổi tư thế yêu cầu xe dừng và khóa bánh.</small></section>
+<section><h2>Xem trực tiếp camera</h2><button id="liveOn">Bật xem</button><button id="liveOff">Tắt xem</button><p id="liveState">Đã tắt</p><img id="liveImg" alt="Khung hình camera"><p>Preview tối đa 5 FPS, tạm dừng khi chụp ảnh hoặc chỉnh góc. Đổi tư thế sẽ yêu cầu xe dừng, không tự chạy lại.</p></section><section><h2>Tư thế camera</h2><label>Z (mm)<input id="z" type="number" value="0"></label><label>Pan (°)<input id="pan" type="number" value="90"></label><label>Tilt (°)<input id="tilt" type="number" value="90"></label><p><button data-kind="home">Xác nhận Z = 0 (đặt tay)</button><small>Đặt Z đúng mốc gốc trước khi xác nhận. Nút này không nâng/hạ Z.</small><button data-kind="tu_the">Đặt tư thế</button><button data-kind="chup">Chụp 1 góc</button><button data-kind="quet">Quét phải → trái</button></p><p>Chụp tay giữ tư thế. Quét xong đưa camera về tư thế nghỉ; Pi nhận diện tại chỗ; web chỉ hiển thị kết quả.</p></section>
+<section><h2>Độ cao quét ở trạm</h2>
+<label>Z quét (mm) <input id="zQuet" type="number" min="0" step="any" placeholder="Nhập độ cao"></label>
+<button id="luuZ">Lưu Z cho lượt quét kế tiếp</button>
+<p id="zTrangThai"></p><p id="zThongBao" role="status"></p>
+<small>Xe đang chạy vẫn đi tiếp; chỉ nâng khi đến trạm và đã khóa bánh. Nếu đang quét, cặp ảnh hiện tại giữ nguyên độ cao.</small></section>
+<section><h2>Kết quả / ảnh gần đây</h2><div id="results"></div></section><script>
+let timer,zJob;const $=id=>document.getElementById(id);
+async function api(path,x){const r=await fetch(path,{method:x?'POST':'GET',headers:{Authorization:'Bearer '+$('token').value,'Content-Type':'application/json'},body:x?JSON.stringify(x):undefined});const d=await r.json();if(!r.ok)throw Error(d.loi);return d}
+function chiLaBenh(boxes){return (boxes||[]).filter(b=>b.nhan!=='Tomato__healthy' && b.lop!==8)}
+async function refresh(){try{const d=await api('/api/trang_thai');$('status').textContent=d.robot?JSON.stringify(JSON.parse(d.robot.payload))+' · '+(Date.now()/1000-d.robot.updated<5?'Online':'Không có heartbeat mới (có thể đang xử lý)'):'Chờ Pi';const robot=d.robot?JSON.parse(d.robot.payload):{};
+$('zTrangThai').textContent=robot.z_quet_ke_tiep_mm==null?'Chờ Pi xác nhận cấu hình':'Pi đã lưu Z quét: '+robot.z_quet_ke_tiep_mm+' mm';
+if(robot.z_max_mm!=null)$('zQuet').max=robot.z_max_mm;
+if(zJob){const j=d.jobs.find(j=>j.id===zJob);if(j?.result){const r=JSON.parse(j.result);$('zThongBao').textContent=r.loi||'Đã lưu Z '+r.ket_qua.z_quet_ke_tiep_mm+' mm cho lượt quét kế tiếp.';zJob=null}else if(['HET_HAN','DA_HUY'].includes(j?.state)){$('zThongBao').textContent='Lệnh chưa được Pi lưu: '+j.state;zJob=null}}
+$('results').replaceChildren();for(const j of d.jobs){let p=document.createElement('pre');p.textContent=j.id+' | '+j.state;$('results').append(p);if(j.result){let r=JSON.parse(j.result);for(const a of r.ket_qua?.anh||[]){a.doi_tuong=chiLaBenh(a.doi_tuong);const box=document.createElement('figure'), cap=document.createElement('figcaption'), canvas=document.createElement('canvas');
+cap.textContent=[a.tram,a.ben,a.tu_the?.z==null?'':'Z '+a.tu_the.z+' mm'].filter(Boolean).join(' · ');
+if(j.state==='XONG')cap.textContent+=' · '+(a.mo_phong?'Ảnh mô phỏng':a.doi_tuong.length?'Khung bệnh: '+a.doi_tuong.length:'Chưa phát hiện lá bệnh');
+box.append(cap,canvas);$('results').append(box);canvas.style.maxWidth='100%';
+fetch(a.url_anh,{headers:{Authorization:'Bearer '+$('token').value}}).then(r=>{if(!r.ok)throw Error('Không tải được ảnh');return r.blob()}).then(blob=>{
+const url=URL.createObjectURL(blob), im=new Image();
+im.onload=()=>{canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;const g=canvas.getContext('2d');g.drawImage(im,0,0);
+g.font='18px system-ui';g.lineWidth=3;
+for(const b of a.doi_tuong||[]){const [x,y,x2,y2]=b.xyxy;g.strokeStyle=g.fillStyle='#ff624d';g.strokeRect(x,y,x2-x,y2-y);g.fillText(b.nhan+' '+Math.round(b.tin_cay*100)+'%',x,Math.max(20,y-4))}
+URL.revokeObjectURL(url)};im.onerror=()=>URL.revokeObjectURL(url);im.src=url
+}).catch(e=>{cap.textContent+=' · '+e.message})}let t=document.createElement('pre');t.textContent=JSON.stringify(r,null,2);$('results').append(t)}}}catch(e){$('status').textContent=e.message}}
+$('luuZ').onclick=async()=>{
+ const el=$('zQuet'),z=el.valueAsNumber;
+ if(!Number.isFinite(z)||!el.checkValidity()){$('zThongBao').textContent='Nhập Z hợp lệ theo giới hạn.';return}
+ try{const r=await api('/api/lenh',{loai:'DAT_Z_QUET',z});zJob=r.id;$('zThongBao').textContent='Đã gửi lệnh, chờ Pi xác nhận.';refresh()}
+ catch(e){$('zThongBao').textContent=e.message}
+};
+$('connect').onclick=()=>{clearInterval(timer);refresh();timer=setInterval(refresh,2000)};
+for(const b of document.querySelectorAll('[data-kind]'))b.onclick=async()=>{try{if(b.dataset.kind==='home'&&!confirm('Z đã được đặt tại mốc gốc bằng tay? Xác nhận chỉ ghi Z = 0, không di chuyển trục.'))return;let x={xac_nhan_dat_tay:b.dataset.kind==='home',loai:b.dataset.kind,z:Number($('z').value),pan:Number($('pan').value),tilt:Number($('tilt').value),tram:'web',giay:5};await api('/api/lenh',x);await refresh()}catch(e){alert(e.message)}};
+let watching=false, liveUrl=null;
+async function liveLoop(){if(!watching)return;try{await api('/api/live/xem',{});const r=await fetch('/api/live/frame',{headers:{Authorization:'Bearer '+$('token').value},cache:'no-store'});if(!r.ok)throw Error('Chờ ảnh mới / đang chụp hoặc chỉnh góc');const blob=await r.blob();if(watching){if(liveUrl)URL.revokeObjectURL(liveUrl);liveUrl=URL.createObjectURL(blob);$('liveImg').src=liveUrl;$('liveState').textContent='Đang xem trực tiếp';}}catch(e){$('liveState').textContent=e.message;$('liveImg').removeAttribute('src');}if(watching)setTimeout(liveLoop,200);}
+$('liveOn').onclick=()=>{if(!watching){watching=true;liveLoop();}};
+$('liveOff').onclick=()=>{watching=false;$('liveImg').removeAttribute('src');$('liveState').textContent='Đã tắt';};
+</script></html>
+
+<script src="/lenh_chuyen.js"></script>

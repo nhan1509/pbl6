@@ -1,0 +1,33 @@
+test_auto_two_stations (test_dieu_phoi.Test.test_auto_two_stations) ... ok
+test_camera_one_photo (test_dieu_phoi.Test.test_camera_one_photo) ... ok
+test_loi_khong_bi_xoa_bang_tam_dung (test_dieu_phoi.Test.test_loi_khong_bi_xoa_bang_tam_dung) ... ok
+test_pose_requires_stop (test_dieu_phoi.Test.test_pose_requires_stop) ... ok
+test_return_cancel_route (test_dieu_phoi.Test.test_return_cancel_route) ... ok
+test_schedule_once (test_dieu_phoi.Test.test_schedule_once) ... ok
+test_stop_during_ai_no_resume (test_dieu_phoi.Test.test_stop_during_ai_no_resume) ... ok
+test_stop_timeout (test_dieu_phoi.Test.test_stop_timeout) ... ok
+test_z_deferred_and_frozen_for_scan (test_dieu_phoi.Test.test_z_deferred_and_frozen_for_scan) ... ok
+test_bad_final_position_stops (test_ghep_tram.AdapterTest.test_bad_final_position_stops) ... ok
+test_dispatcher_full_route_and_no_continue_after_end (test_ghep_tram.AdapterTest.test_dispatcher_full_route_and_no_continue_after_end) ... ok
+test_early_end_stops (test_ghep_tram.AdapterTest.test_early_end_stops) ... ok
+test_missing_telemetry_stops (test_ghep_tram.AdapterTest.test_missing_telemetry_stops) ... ok
+test_no_resume_on_old_hold_status (test_ghep_tram.AdapterTest.test_no_resume_on_old_hold_status) ... ok
+test_resume_same_station_does_not_move (test_ghep_tram.AdapterTest.test_resume_same_station_does_not_move) ... ok
+test_same_frame_not_counted_three_times (test_ghep_tram.AdapterTest.test_same_frame_not_counted_three_times) ... ok
+test_scan_error_keeps_original_photo_and_fails_task (test_ghep_tram.AdapterTest.test_scan_error_keeps_original_photo_and_fails_task) ... ok
+test_six_stations_then_end (test_ghep_tram.AdapterTest.test_six_stations_then_end) ... ok
+test_stale_camera_stops (test_ghep_tram.AdapterTest.test_stale_camera_stops) ... ok
+test_station_not_recounted_until_clear (test_ghep_tram.AdapterTest.test_station_not_recounted_until_clear) ... ok
+test_unexpected_controller_mode_stops (test_ghep_tram.AdapterTest.test_unexpected_controller_mode_stops) ... ok
+test_synthetic_colors_and_invalid_shape (test_ghep_tram.DetectorTest.test_synthetic_colors_and_invalid_shape) ... ok
+test_web_auto (test_he_thong.TestE2E.test_web_auto) ... ok
+test_timeout_restart_ack (test_outbox.TestOutbox.test_timeout_restart_ack) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 32.820s
+
+OK
+PASS: all 15 comprehensive scenarios, prior sonar regressions, 4 complete detours, 9 avoidance modes, all LCR patterns, recovery/deadlock checks, far/invalid pulses, symmetric slew, grouped Serial snapshots/commands
+PASS: all 15 encoder cases, actual PD corner integration, target/actual separation, adaptive resolution/timeouts, wait-before-watchdog, whole-car no-motion, stall confirmation/recovery, framed monitoring
+PASS: all 15 comprehensive scenarios, prior sonar regressions, 4 complete detours, 9 avoidance modes, all LCR patterns, recovery/deadlock checks, far/invalid pulses, symmetric slew, grouped Serial snapshots/commands
+PASS: Pi startup hold, cap, quiet confirmation, stale ID, legacy lock, watchdog, fault latch

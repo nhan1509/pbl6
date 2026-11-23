@@ -24,6 +24,13 @@ void MotorDriver::setMotor(int a, int b, int en, int pwm) {
 void MotorDriver::applyMotorPWM(int left, int right) {
   left = normalizePWM(left);
   right = normalizePWM(right);
+  if(ctx_.pi.enabled) {
+    if(ctx_.pi.held || ctx_.pi.fault) left=right=0;
+    else {
+      left=constrain(left,-ctx_.pi.speedCap,ctx_.pi.speedCap);
+      right=constrain(right,-ctx_.pi.speedCap,ctx_.pi.speedCap);
+    }
+  }
   setMotor(IN1, IN2, ENA, left);
   setMotor(IN3, IN4, ENB, right);
 
