@@ -1,5 +1,12 @@
 # Modular layered architecture
 
+Cập nhật 5 kênh BFD-1000: Sensors giữ 5 bit theo thứ tự l, li, c, ri, r,
+có helper mask/position/ambiguous để controller, FSM và encoder monitor
+dùng chung cách hiểu line. LineSensor debounce 5 đầu vào; RobotSnapshot
+mang đủ 5 mắt. Log L5 thay cho LCR; frame PI không đổi. Constructor 3 bool
+chỉ được giữ để các adapter/test lịch sử vẫn biên dịch, không dùng để bỏ
+hai kênh mới trong luồng điều khiển production.
+
 Đây là refactor bảo toàn hành vi, không sửa thuật toán. Bảng chi tiết mọi hàm
 được tách nằm trong [FUNCTION_MAP.md](FUNCTION_MAP.md). Inventory máy đọc được:
 `test/support/refactor-manifest.json`, gồm tham số, 69 tên biến trạng thái gốc,

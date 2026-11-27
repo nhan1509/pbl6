@@ -134,7 +134,7 @@ void RobotApp::commandAuto() {
     ctx_.stable = s;
     ctx_.rawPrev = s;
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 5; i++) {
       ctx_.changedAt[i] = millis();
     }
 
@@ -187,7 +187,7 @@ void RobotApp::begin() {
 
   logger_.beginLog("READY");
   logger_.println("ESP32 ROBOT READY");
-  logger_.println("3 LINE + 3 HC-SR04 + 2 D0 ENCODERS");
+  logger_.println("5 LINE BFD-1000 (NEAR/CLP unused) + 3 HC-SR04 + 2 D0 ENCODERS");
   logger_.printf("ENC GPIO L=%u R=%u | PPR L=%.1f R=%.1f | TRACK=%.1f cm\n",
                 ENCODER_LEFT_PIN, ENCODER_RIGHT_PIN,
                 ENCODER_LEFT_PPR, ENCODER_RIGHT_PPR, WHEEL_TRACK_CM);

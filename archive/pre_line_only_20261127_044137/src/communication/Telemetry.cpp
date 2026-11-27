@@ -21,7 +21,7 @@ void Telemetry::printWheelMonitor(const char *name, const WheelMonitor &wheel, i
 }
 
 void Telemetry::printEncoderMonitoring() {
-  logger_.printf("MODE: %s\nLINE: %d%d%d\nMOTION: %s\n", logger_.modeName(ctx_.mode), ctx_.stable.l, ctx_.stable.c, ctx_.stable.r,
+  logger_.printf("MODE: %s\nLINE L5: %d%d%d%d%d\nMOTION: %s\n", logger_.modeName(ctx_.mode), ctx_.stable.l, ctx_.stable.li, ctx_.stable.c, ctx_.stable.ri, ctx_.stable.r,
                 logger_.motionContextName(ctx_.encoderMotionContext()));
   printWheelMonitor("LEFT", ctx_.leftMonitor, ctx_.targetLeftPWM, ctx_.currentLeft);
   printWheelMonitor("RIGHT", ctx_.rightMonitor, ctx_.targetRightPWM, ctx_.currentRight);
@@ -85,8 +85,8 @@ void Telemetry::printDebugSnapshot() {
 
     logger_.beginLog("SNAPSHOT", LogLevel::DEBUG);
     logger_.printf(
-      "LINE LCR=%d%d%d | MODE=%d\n",
-      s.l, s.c, s.r, (int)ctx_.mode
+      "LINE L5=%d%d%d%d%d | MODE=%d\n",
+      s.l, s.li, s.c, s.ri, s.r, (int)ctx_.mode
     );
 
     logSonarStatus(false);

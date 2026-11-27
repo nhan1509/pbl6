@@ -21,8 +21,8 @@ void Logger::logControlAction() {
 
   if (strcmp(logControlAction_lastPrinted, ctx_.controlAction) != 0 && millis() - logControlAction_lastPrintedAt >= 500) {
     beginLog("CONTROL", LogLevel::DEBUG);
-    printf("MODE: %s\nLINE: %d%d%d\nACTION: %s\nPWM_LEFT: %d\nPWM_RIGHT: %d\nFRONT_DISTANCE: %.1f cm\n",
-                  modeName(ctx_.mode), ctx_.stable.l, ctx_.stable.c, ctx_.stable.r, ctx_.controlAction,
+    printf("MODE: %s\nLINE L5: %d%d%d%d%d\nACTION: %s\nPWM_LEFT: %d\nPWM_RIGHT: %d\nFRONT_DISTANCE: %.1f cm\n",
+                  modeName(ctx_.mode), ctx_.stable.l, ctx_.stable.li, ctx_.stable.c, ctx_.stable.ri, ctx_.stable.r, ctx_.controlAction,
                   ctx_.currentLeft, ctx_.currentRight, ctx_.sonar[FRONT].raw);
     endLog();
     logControlAction_lastPrinted = ctx_.controlAction;

@@ -1,5 +1,10 @@
 # Serial hiện tại
 
+Cập nhật 5 kênh: snapshot D hiển thị `LINE L5=abcde`, các log CONTROL/ENCODER
+hiển thị `LINE L5: abcde`, thứ tự ngoài trái, trong trái, giữa, trong phải,
+ngoài phải. Bit 1 là line đen theo BLACK_LEVEL; ví dụ `00100` là mắt giữa.
+RobotSnapshot.line có đủ 5 trường. Các frame `PI ...` giữ nguyên định dạng.
+
 115200 baud; trim và đổi lệnh thành chữ hoa. Parser tối đa 16 byte/tick,
 buffer 32 byte (31 ký tự nội dung). CR/LF hoặc 20 ms không có byte mới kết
 thúc lệnh. Quá dài xuất COMMAND_TOO_LONG; lệnh khác xuất UNKNOWN COMMAND.

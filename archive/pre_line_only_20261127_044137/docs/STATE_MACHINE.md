@@ -1,5 +1,10 @@
 # FSM được bảo toàn
 
+Cập nhật BFD-1000: FIND_LINE chấp nhận bất kỳ trong 5 mắt đã debounce, giữ
+số chu kỳ xác nhận cũ. ALIGN_LINE chỉ chấp nhận L5=00100 ba chu kỳ;
+hai mắt trong được dùng để chỉnh trái/phải. Các tham chiếu LCR=010 bên dưới
+là mô tả lịch sử của bản 3 mắt. Các phase quay/sonar và guard giữ nguyên.
+
 RobotStateMachine thực hiện chuyển mode, RobotApp/ObstacleAvoidance quyết định
 chuyển theo dữ liệu, SafetyManager thực hiện abort tập trung. Số enum giữ nguyên.
 

@@ -8,8 +8,34 @@ enum class LogLevel { DEBUG, INFO, WARN, ERROR };
 
 struct Sensors {
   bool l;
+  bool li;
   bool c;
+  bool ri;
   bool r;
+  Sensors() : Sensors(false, false, false, false, false) {}
+  // Three-argument form retained for historical test adapters only.
+  Sensors(bool left, bool center, bool right)
+    : Sensors(left, false, center, false, right) {}
+  Sensors(bool left, bool innerLeft, bool center, bool innerRight, bool right)
+    : l(left), li(innerLeft), c(center), ri(innerRight), r(right) {}
+  uint8_t mask() const { return (l ? 16 : 0) | (li ? 8 : 0) |
+    (c ? 4 : 0) | (ri ? 2 : 0) | (r ? 1 : 0); }
+  uint8_t count() const { return l + li + c + ri + r; }
+  bool any() const { return mask() != 0; }
+  bool left() const { return l || li; }
+  bool right() const { return ri || r; }
+  bool centered() const { return mask() == 4; }
+  float position() const {
+    return any() ? (-2.0f*l - li + ri + 2.0f*r) / count() : 0.0f;
+  }
+  bool ambiguous() const {
+    uint8_t bits = mask();
+    if (!bits) return false;
+    if (bits == 31) return true;
+    while (!(bits & 1)) bits >>= 1;
+    // A single contiguous group is a line; separated groups are ambiguous.
+    return (bits & (bits + 1)) != 0;
+  }
 };
 
 enum SonarStatus {

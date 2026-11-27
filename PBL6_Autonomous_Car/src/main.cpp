@@ -1,6 +1,5 @@
-#include <Arduino.h>
-#include "app/RobotApp.h"
+#include "LineFollower.h"
 
-namespace { pbl6::RobotApp app; }
-void setup() { app.begin(); }
-void loop() { app.tick(); }
+namespace { LineFollower car; }
+void setup() { car.begin(); }
+void loop() { car.tick(); }

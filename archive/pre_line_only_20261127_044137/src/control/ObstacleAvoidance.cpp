@@ -175,7 +175,7 @@ void ObstacleAvoidance::updateAvoidance(uint32_t now) {  if (ctx_.mode == CHECK_
     case FIND_LINE:
       // Translate toward the original line; pivoting alone cannot cross a gap.
       motion_.smoothDrive(SEARCH_PWM, SEARCH_PWM);
-      if (ctx_.stable.l || ctx_.stable.c || ctx_.stable.r) {
+      if (ctx_.stable.any()) {
         motor_.stopMotors();
         if (++ctx_.lineCount >= LINE_REACQUIRE_CONFIRM) {
           ctx_.lineCount = 0;
@@ -199,7 +199,7 @@ void ObstacleAvoidance::updateAvoidance(uint32_t now) {  if (ctx_.mode == CHECK_
       break;
 
     case ALIGN_LINE:
-      if (ctx_.stable.c && !ctx_.stable.l && !ctx_.stable.r) {
+      if (ctx_.stable.centered()) {
         motor_.stopMotors();
         if (++ctx_.lineCount >= 3) {
           ctx_.frontNearCount = 0;
@@ -208,8 +208,8 @@ void ObstacleAvoidance::updateAvoidance(uint32_t now) {  if (ctx_.mode == CHECK_
         }
       } else {
         ctx_.lineCount = 0;
-        if (ctx_.stable.l && !ctx_.stable.r) motion_.smoothDrive(0, SEARCH_PWM);
-        else if (ctx_.stable.r && !ctx_.stable.l) motion_.smoothDrive(SEARCH_PWM, 0);
+        if (ctx_.stable.left() && !ctx_.stable.right()) motion_.smoothDrive(0, SEARCH_PWM);
+        else if (ctx_.stable.right() && !ctx_.stable.left()) motion_.smoothDrive(SEARCH_PWM, 0);
         // Local alignment is not a new measured 90-degree maneuver.
         else if (ctx_.avoidRight) motion_.smoothDrive(-SEARCH_PWM, SEARCH_PWM);
         else motion_.smoothDrive(SEARCH_PWM, -SEARCH_PWM);

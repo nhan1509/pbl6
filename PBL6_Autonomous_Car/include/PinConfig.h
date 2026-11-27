@@ -1,20 +1,15 @@
 #pragma once
 #include <Arduino.h>
 
-#define ENA 25
-#define IN1 26
-#define IN2 27
-#define ENB 33
-#define IN3 18
-#define IN4 19
-#define LINE_LEFT   16
-#define LINE_CENTER 32
-#define LINE_RIGHT  17
-
-namespace pbl6 { namespace gpio {
-const uint8_t ENCODER_LEFT_PIN = 21;
-const uint8_t ENCODER_RIGHT_PIN = 4;
-const int BLACK_LEVEL = HIGH;
-const uint8_t TRIG[3] = {23, 22, 13};
-const uint8_t ECHO[3] = {34, 35, 14};
-}}
+namespace pins {
+constexpr uint8_t ENA = 25;
+constexpr uint8_t IN1 = 26;
+constexpr uint8_t IN2 = 27;
+constexpr uint8_t ENB = 33;
+constexpr uint8_t IN3 = 18;
+constexpr uint8_t IN4 = 19;
+// Physical left-to-right order when looking in the direction of travel.
+// GPIO36 (VP) and GPIO39 (VN) are INPUT only, without internal pulls.
+// Failed center sensor GPIO32 is disconnected and never read/configured.
+constexpr uint8_t LINE[4] = {16, 36, 39, 17};
+}

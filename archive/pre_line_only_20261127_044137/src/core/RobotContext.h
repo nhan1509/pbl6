@@ -9,7 +9,7 @@ struct RobotContext {
   int baseSpeed = config::DEFAULT_BASE_SPEED;
   Sensors stable = {false, false, false};
   Sensors rawPrev = {false, false, false};
-  uint32_t changedAt[3] = {0, 0, 0};
+  uint32_t changedAt[5] = {0, 0, 0, 0, 0};
   float lineError = 0, lineDerivative = 0;
   int lastLineDirection = 0;
   uint32_t lastLineControl = 0, lineLostSince = 0;

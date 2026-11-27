@@ -54,9 +54,9 @@ int main() {
   assert(motion.encoderMove(2, 2, 1));
   assert(ctx.currentLeft == 0 && ctx.currentRight == 0);
   // At a sonar cap of MIN_MOVE_PWM, left/right line corrections must not flatten.
-  const Sensors patterns[] = {{false,true,false}, {true,false,false},
-    {false,false,true}, {true,true,false}, {false,true,true},
-    {true,true,true}, {true,false,true}};
+  const Sensors patterns[] = {{false,false,true,false,false}, {true,false,false,false,false},
+    {false,false,false,false,true}, {true,true,false,false,false}, {false,false,false,true,true},
+    {true,true,true,true,true}, {true,false,false,false,true}};
   for (int index = 0; index < 7; ++index) {
     motor.stopMotors(); line.resetLineController(); ctx.stable = patterns[index];
     for (int i = 0; i < 8; ++i) {
