@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: pbl6
+      POSTGRES_USER: pbl6
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pbl6 -d pbl6"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://pbl6:${POSTGRES_PASSWORD}@postgres:5432/pbl6
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      MEDIA_ROOT: /app/storage
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - media_data:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  postgres_data:
+  media_data:

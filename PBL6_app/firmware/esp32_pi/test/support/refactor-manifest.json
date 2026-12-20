@@ -1,0 +1,633 @@
+{
+  "sourceHash": "169e86f1afd322f1a32c895e4cceaaaaab4a44d0af36468b5ac2da7ab066c4e2",
+  "globals": [
+    "baseSpeed",
+    "stable",
+    "rawPrev",
+    "changedAt",
+    "lineError",
+    "lineDerivative",
+    "lastLineDirection",
+    "lastLineControl",
+    "lineLostSince",
+    "recoveringLine",
+    "lineReacquireCount",
+    "sonar",
+    "nextSonar",
+    "lastSonar",
+    "lastFrontProcessed",
+    "lastWallProcessed",
+    "sideProcessed",
+    "sideReadyCount",
+    "turnFrontProcessed",
+    "turnClearCount",
+    "clearanceWaitSince",
+    "waitingClearance",
+    "avoidRight",
+    "wallSide",
+    "frontNearCount",
+    "seenWallCount",
+    "clearWallCount",
+    "lineCount",
+    "sawWall",
+    "sawOffsetObject",
+    "offsetSeenCount",
+    "offsetClearCount",
+    "offsetProcessed",
+    "offsetLastSeenAt",
+    "obstacleReferenceCm",
+    "offsetEdgeDistance",
+    "measuredOffsetCm",
+    "currentLeft",
+    "currentRight",
+    "targetLeftPWM",
+    "targetRightPWM",
+    "lastControl",
+    "stateSince",
+    "avoidSince",
+    "wallLastSeenAt",
+    "mode",
+    "controlAction",
+    "encoderMux",
+    "encoderLeftPulses",
+    "encoderRightPulses",
+    "encoderLeftEdgeUs",
+    "encoderRightEdgeUs",
+    "phaseLeftStart",
+    "phaseRightStart",
+    "syncLeftStart",
+    "syncRightStart",
+    "syncLeftTarget",
+    "syncRightTarget",
+    "leftMonitor",
+    "rightMonitor",
+    "bothMotionArmed",
+    "bothMotionSince",
+    "bothLeftCount",
+    "bothRightCount",
+    "settlingMotion",
+    "settleSince",
+    "settleQuietSince",
+    "settleLeftCount",
+    "settleRightCount"
+  ],
+  "constants": [
+    "constexpr float ENCODER_LEFT_PPR = 20.0f;",
+    "constexpr float ENCODER_RIGHT_PPR = 20.0f;",
+    "constexpr float WHEEL_LEFT_DIAMETER_CM = 6.5f;",
+    "constexpr float WHEEL_RIGHT_DIAMETER_CM = 6.5f;",
+    "constexpr float WHEEL_TRACK_CM = 13.0f;",
+    "constexpr float VEHICLE_OUTER_WIDTH_CM = 16.0f;",
+    "constexpr float VEHICLE_LENGTH_CM = 25.0f;",
+    "const float TURN_LEFT_SCALE = 1.0f;",
+    "const float TURN_RIGHT_SCALE = 1.0f;",
+    "const uint32_t ENCODER_DEGLITCH_US = 250;",
+    "const uint32_t ENCODER_STALL_MS = 1500;",
+    "const int ENCODER_STALL_PWM = 40;",
+    "const int ENCODER_STRONG_PWM = 65;",
+    "const uint32_t ENCODER_START_GRACE_MS = 300;",
+    "const uint32_t ENCODER_STALL_CONFIRM_MS = 200;",
+    "const uint32_t ENCODER_FOLLOW_MAX_MS = 3500;",
+    "const uint32_t ENCODER_AVOID_MAX_MS = 2500;",
+    "const uint32_t ENCODER_NO_MOTION_MS = 2500;",
+    "const float ENCODER_REFERENCE_PULSE_CM = 1.021f;",
+    "const float ENCODER_SYNC_KP = 5.0f;",
+    "const int ENCODER_MAX_TRIM = 15;",
+    "const float TURN_DEGREES = 90.0f;",
+    "const float MIN_BYPASS_CM = 8.0f;",
+    "const float MAX_FIND_DISTANCE_CM = 45.0f;",
+    "const float MAX_OFFSET_DISTANCE_CM = 80.0f;",
+    "const float MAX_BYPASS_DISTANCE_CM = 120.0f;",
+    "const float SIDE_SONAR_TO_REAR_CM = VEHICLE_LENGTH_CM;",
+    "const uint32_t MOTOR_SETTLE_MS = 200;",
+    "const uint32_t MAX_SETTLE_MS = 1500;",
+    "const uint8_t EDGE_SAMPLES = 3;",
+    "const float OBSTACLE_CM = 10.0f;",
+    "const float FRONT_WARNING_CM = 20.0f;",
+    "const float FRONT_EMERGENCY_CM = 5.0f;",
+    "const float FRONT_CLEAR_CM = 15.0f;",
+    "const float LEFT_BODY_OFFSET_CM = 0.0f;",
+    "const float RIGHT_BODY_OFFSET_CM = 0.0f;",
+    "const float SIDE_MIN_GAP_CM = 4.0f;",
+    "const float SIDE_RESUME_MARGIN_CM = 1.0f;",
+    "const float TURN_ENTRY_CM = 20.0f;",
+    "const float FRONT_ALERT_RELEASE_CM = 13.0f;",
+    "const float FRONT_CAUTION_RELEASE_CM = 23.0f;",
+    "const bool ALLOW_UNKNOWN_STARTUP = true;",
+    "const bool ALLOW_NO_ECHO_AFTER_FAR = true;",
+    "const int UNKNOWN_PROBE_PWM = 60;",
+    "const int NO_ECHO_FAR_PWM = 65;",
+    "const float MIN_VALID_CM = 2.0f;",
+    "const uint32_t ECHO_TIMEOUT_US = 12000;",
+    "const float MAX_USAGE_CM = 190.0f;",
+    "const float MAX_VALID_CM = ECHO_TIMEOUT_US * 0.0343f / 2.0f;",
+    "const uint32_t FRONT_FAULT_PAUSE_MS = 240;",
+    "const uint32_t ECHO_HIGH_FAULT_MS = 60;",
+    "const uint8_t PERSISTENT_FAULT_SAMPLES = 5;",
+    "const int DEGRADED_FOLLOW_PWM = 60;",
+    "const uint32_t SONAR_GAP_MS = 60;",
+    "const uint32_t SENSOR_STALE_MS = 800;",
+    "const uint32_t SONAR_HOLD_MS = 500;",
+    "const uint32_t SONAR_FILTER_RESET_MS = 800;",
+    "const uint8_t SONAR_FILTER_RESET_LOSSES = 3;",
+    "const uint8_t SONAR_RECOVERY_SAMPLES = 2;",
+    "const float EMA_REBASE_DELTA_CM = 12.0f;",
+    "const float MEDIAN_STABLE_SPREAD_CM = 3.0f;",
+    "const uint32_t CLEARANCE_WAIT_MS = 1500;",
+    "const float EMA_ALPHA = 0.55f;",
+    "const uint8_t FRONT_CONFIRM = 2;",
+    "const uint8_t SIDE_CONFIRM = 2;",
+    "const uint32_t CONTROL_MS = 10;",
+    "const uint32_t FILTER_MS = 5;",
+    "const uint32_t MAX_TURN_OUT_MS = 6000;",
+    "const uint32_t MAX_MOVE_MS = 8000;",
+    "const uint32_t EDGE_CONFIRM_MS = 350;",
+    "const uint32_t MAX_FIND_MS = 8000;",
+    "const uint32_t MAX_BYPASS_MS = 12000;",
+    "const uint32_t MAX_AVOID_TOTAL_MS = 45000;",
+    "const int PWM_STEP_UP = 12;",
+    "const int PWM_STEP_DOWN = 45;",
+    "const int AVOID_PWM = 85;",
+    "const int SEARCH_PWM = 75;",
+    "const int SLOW_PWM = 65;",
+    "const float LINE_KP = 18.0f;",
+    "const float LINE_KD = 8.0f;",
+    "const float LINE_ERROR_ALPHA = 0.4f;",
+    "const int LINE_MAX_CORRECTION = 30;",
+    "const int LINE_CORNER_PWM = 60;",
+    "const int LINE_RECOVERY_PWM = 55;",
+    "const uint32_t LINE_LOSS_RECOVERY_MS = 350;",
+    "const uint32_t LINE_STRAIGHT_GRACE_MS = 80;",
+    "const uint8_t LINE_REACQUIRE_CONFIRM = 3;"
+  ],
+  "pins": [
+    "const uint8_t ENCODER_LEFT_PIN = 21;",
+    "const uint8_t ENCODER_RIGHT_PIN = 4;",
+    "const int BLACK_LEVEL = HIGH;",
+    "const uint8_t TRIG[3] = {23, 22, 13};",
+    "const uint8_t ECHO[3] = {34, 35, 14};"
+  ],
+  "functions": [
+    {
+      "name": "resetLineController",
+      "module": "LineController"
+    },
+    {
+      "name": "printSeparator",
+      "module": "Logger"
+    },
+    {
+      "name": "beginLog",
+      "module": "Logger"
+    },
+    {
+      "name": "endLog",
+      "module": "Logger"
+    },
+    {
+      "name": "logMessage",
+      "module": "Logger"
+    },
+    {
+      "name": "encoderLeftISR",
+      "module": "EncoderDriver"
+    },
+    {
+      "name": "encoderRightISR",
+      "module": "EncoderDriver"
+    },
+    {
+      "name": "readEncoderCounts",
+      "module": "EncoderDriver"
+    },
+    {
+      "name": "resetWheelMonitoring",
+      "module": "MotionController"
+    },
+    {
+      "name": "leftPulseCm",
+      "module": "EncoderDriver"
+    },
+    {
+      "name": "rightPulseCm",
+      "module": "EncoderDriver"
+    },
+    {
+      "name": "phaseLeftCm",
+      "module": "MotionController"
+    },
+    {
+      "name": "phaseRightCm",
+      "module": "MotionController"
+    },
+    {
+      "name": "phaseDistanceCm",
+      "module": "MotionController"
+    },
+    {
+      "name": "turnWheelCm",
+      "module": "MotionController"
+    },
+    {
+      "name": "turnReached",
+      "module": "MotionController"
+    },
+    {
+      "name": "resetEncoderPhase",
+      "module": "MotionController"
+    },
+    {
+      "name": "readRaw",
+      "module": "LineSensor"
+    },
+    {
+      "name": "updateLine",
+      "module": "LineSensor"
+    },
+    {
+      "name": "setMotor",
+      "module": "MotorDriver"
+    },
+    {
+      "name": "applyMotorPWM",
+      "module": "MotorDriver"
+    },
+    {
+      "name": "drive",
+      "module": "MotorDriver"
+    },
+    {
+      "name": "stopMotors",
+      "module": "MotorDriver"
+    },
+    {
+      "name": "rampPWM",
+      "module": "MotionController"
+    },
+    {
+      "name": "smoothDrive",
+      "module": "MotionController"
+    },
+    {
+      "name": "encoderMove",
+      "module": "MotionController"
+    },
+    {
+      "name": "median3",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "resetSonarHistory",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "refreshSonarStatus",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "addSonarSample",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "inspectPendingEcho",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "pollSonar",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "sonarOk",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "sonarUsable",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "confirmedClear",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "sonarNear",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "sonarStatusName",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "sonarDataName",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "measurementFresh",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "sonarClearance",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "measurementName",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "clearanceName",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "logControlAction",
+      "module": "Logger"
+    },
+    {
+      "name": "modeName",
+      "module": "Logger"
+    },
+    {
+      "name": "logStateChange",
+      "module": "Logger"
+    },
+    {
+      "name": "setMode",
+      "module": "RobotStateMachine"
+    },
+    {
+      "name": "abortAvoid",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "followLine",
+      "module": "LineController"
+    },
+    {
+      "name": "sideOffset",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "sidesClear",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "avoidanceClearance",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "resetSideChecks",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "freshSidesReady",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "waitForClearance",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "turnAway",
+      "module": "MotionController"
+    },
+    {
+      "name": "turnToward",
+      "module": "MotionController"
+    },
+    {
+      "name": "edgeBodyMarginCm",
+      "module": "MotionController"
+    },
+    {
+      "name": "waitForMotorSettle",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "checkTurnEncoderAgreement",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "encoderMotionContext",
+      "module": "RobotContext"
+    },
+    {
+      "name": "motionContextName",
+      "module": "Logger"
+    },
+    {
+      "name": "wheelStatusName",
+      "module": "Logger"
+    },
+    {
+      "name": "updateWheelMonitor",
+      "module": "EncoderMonitor"
+    },
+    {
+      "name": "printWheelMonitor",
+      "module": "Telemetry"
+    },
+    {
+      "name": "printEncoderMonitoring",
+      "module": "Telemetry"
+    },
+    {
+      "name": "logEncoderMonitorChanges",
+      "module": "Telemetry"
+    },
+    {
+      "name": "checkEncoderStall",
+      "module": "EncoderMonitor"
+    },
+    {
+      "name": "printEncoders",
+      "module": "Telemetry"
+    },
+    {
+      "name": "updateControl",
+      "module": "RobotApp"
+    },
+    {
+      "name": "control",
+      "module": "RobotApp"
+    },
+    {
+      "name": "isNumber",
+      "module": "SerialCommand"
+    },
+    {
+      "name": "printSonar",
+      "module": "Telemetry"
+    },
+    {
+      "name": "logSonarStatus",
+      "module": "Telemetry"
+    },
+    {
+      "name": "handleCommand",
+      "module": "SerialCommand"
+    },
+    {
+      "name": "pollSerialCommands",
+      "module": "SerialCommand"
+    },
+    {
+      "name": "checkCollisionAndAvoidLimits",
+      "module": "SafetyManager"
+    },
+    {
+      "name": "updateAvoidance",
+      "module": "ObstacleAvoidance"
+    },
+    {
+      "name": "commandStop",
+      "module": "RobotApp"
+    },
+    {
+      "name": "commandAuto",
+      "module": "RobotApp"
+    },
+    {
+      "name": "printDebugSnapshot",
+      "module": "Telemetry"
+    },
+    {
+      "name": "commandZero",
+      "module": "RobotApp"
+    },
+    {
+      "name": "commandManual",
+      "module": "RobotApp"
+    },
+    {
+      "name": "commandSpeed",
+      "module": "RobotApp"
+    },
+    {
+      "name": "resetCounts",
+      "module": "EncoderDriver"
+    },
+    {
+      "name": "beginPins",
+      "module": "MotorDriver"
+    },
+    {
+      "name": "beginPWM",
+      "module": "MotorDriver"
+    },
+    {
+      "name": "beginLine",
+      "module": "LineSensor"
+    },
+    {
+      "name": "beginSonar",
+      "module": "UltrasonicSensor"
+    },
+    {
+      "name": "beginEncoder",
+      "module": "EncoderDriver"
+    },
+    {
+      "name": "beginSerial",
+      "module": "SerialCommand"
+    },
+    {
+      "name": "begin",
+      "module": "RobotApp"
+    },
+    {
+      "name": "controlDue",
+      "module": "Scheduler"
+    },
+    {
+      "name": "tick",
+      "module": "RobotApp"
+    }
+  ],
+  "dependencies": {
+    "MotorDriver": [],
+    "LineSensor": [],
+    "UltrasonicSensor": [],
+    "EncoderDriver": [],
+    "MotionController": [
+      "EncoderDriver",
+      "MotorDriver"
+    ],
+    "LineController": [
+      "MotionController",
+      "MotorDriver"
+    ],
+    "ObstacleAvoidance": [
+      "MotorDriver",
+      "SafetyManager",
+      "UltrasonicSensor",
+      "Logger",
+      "RobotStateMachine",
+      "MotionController"
+    ],
+    "SafetyManager": [
+      "MotionController",
+      "MotorDriver",
+      "RobotStateMachine",
+      "Logger",
+      "UltrasonicSensor",
+      "EncoderDriver"
+    ],
+    "EncoderMonitor": [
+      "EncoderDriver",
+      "Logger",
+      "Telemetry",
+      "SafetyManager"
+    ],
+    "RobotStateMachine": [
+      "MotionController",
+      "LineController",
+      "MotorDriver",
+      "EncoderDriver",
+      "Logger"
+    ],
+    "Logger": [],
+    "Telemetry": [
+      "Logger",
+      "EncoderDriver",
+      "MotionController",
+      "UltrasonicSensor",
+      "LineSensor"
+    ],
+    "SerialCommand": [
+      "Telemetry",
+      "Logger"
+    ],
+    "Scheduler": [],
+    "RobotContext": [],
+    "RobotApp": [
+      "SafetyManager",
+      "UltrasonicSensor",
+      "MotorDriver",
+      "Logger",
+      "RobotStateMachine",
+      "LineController",
+      "ObstacleAvoidance",
+      "EncoderMonitor",
+      "Telemetry",
+      "LineSensor",
+      "EncoderDriver",
+      "MotionController",
+      "SerialCommand",
+      "Scheduler"
+    ]
+  },
+  "constructionOrder": [
+    "MotorDriver",
+    "LineSensor",
+    "UltrasonicSensor",
+    "EncoderDriver",
+    "MotionController",
+    "LineController",
+    "Logger",
+    "RobotStateMachine",
+    "SafetyManager",
+    "ObstacleAvoidance",
+    "Telemetry",
+    "EncoderMonitor",
+    "SerialCommand",
+    "Scheduler"
+  ]
+}

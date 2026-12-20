@@ -1,0 +1,141 @@
+{
+  "repository": "https://github.com/nhan1509/pbl6",
+  "autonomous_car_commit": "f60f2e5c7d4a452eb213bc24adab47a0a65a4eff",
+  "pi_bridge_reference_commit": "8b947c0bfbfb0d8ca5804ae6ce673bad2b8aed76",
+  "integration_changes": [
+    "README.md",
+    "docs/GHEP_VOI_PI.md",
+    "platformio.ini",
+    "src/app/RobotApp.cpp",
+    "src/app/RobotApp.h",
+    "src/communication/PiControl.cpp",
+    "src/communication/PiControl.h",
+    "src/communication/SerialCommand.cpp",
+    "src/communication/SerialCommand.h",
+    "src/core/PiControlState.h",
+    "src/core/RobotContext.h",
+    "src/drivers/MotorDriver.cpp",
+    "src/safety/SafetyManager.cpp",
+    "test/run_host_tests.py",
+    "test/support/pi_uart_bridge.cpp",
+    "test/test_pi_integration/test_main.cpp"
+  ],
+  "unchanged_control_files": [
+    {
+      "path": "include/Config.h",
+      "sha256": "a2e6e9d7a80b67ae2673aaf402f583c0274c3695858236b9f0ac0a114d0190b7"
+    },
+    {
+      "path": "include/PinConfig.h",
+      "sha256": "99e056791d96962efa27a186caaad60fd7d05028990fb583ae522bb444cde254"
+    },
+    {
+      "path": "include/RobotTypes.h",
+      "sha256": "7c8660fad22695c6852ead4611ac55e87c4bc9be7fb4588c862959796393e3a2"
+    },
+    {
+      "path": "src/app/RobotStateMachine.cpp",
+      "sha256": "27ef83d6ea57a22462dcf6668d025eb4b5492defac0872c46df41eca8dcda06b"
+    },
+    {
+      "path": "src/app/RobotStateMachine.h",
+      "sha256": "22e65234c933dfa9c1316b79b9c144decc9b8d2eb873496e5ac87e98481627a4"
+    },
+    {
+      "path": "src/communication/Logger.cpp",
+      "sha256": "32b804e541e891ecbd5e027d3076db5b620a1ed87d406b98663769cbea8d9ae6"
+    },
+    {
+      "path": "src/communication/Logger.h",
+      "sha256": "e65b79bf2d81553ae2e54fa131fe5b0f628710eb8469f474f725020f36bf10f0"
+    },
+    {
+      "path": "src/communication/Telemetry.cpp",
+      "sha256": "cd8add0c17eaf32f0aca7d648a8f036355d1a1294a3726ef826a31c825636a77"
+    },
+    {
+      "path": "src/communication/Telemetry.h",
+      "sha256": "0562d2191978c9b333957804077a09c34a5035ea18ff4c8e3ba2f38292a92ffe"
+    },
+    {
+      "path": "src/control/LineController.cpp",
+      "sha256": "9982b8e96aa6952629ad602607d7e2bfcf4e7d53f7287f507195f05497f35584"
+    },
+    {
+      "path": "src/control/LineController.h",
+      "sha256": "d0bc92136b87e4b8c892195f8ffdc7d993283d07bb39c5aec76b383207722298"
+    },
+    {
+      "path": "src/control/MotionController.cpp",
+      "sha256": "4358aad1b42a0746a395e4e5784e0b66a415c9eb7291094bcc9ee5e59dbc8fff"
+    },
+    {
+      "path": "src/control/MotionController.h",
+      "sha256": "43b5e718270e82722fa56dd5a6cb5fff935bfc9b1f7f42c7a107155417bde2b7"
+    },
+    {
+      "path": "src/control/ObstacleAvoidance.cpp",
+      "sha256": "f9ac2076a021d35ce5be9b1c2e8d56dcd6232b0229e83708b53f913c7c1eeb9b"
+    },
+    {
+      "path": "src/control/ObstacleAvoidance.h",
+      "sha256": "3066eb824fcbfdeaacf16a37f19b728054cef80415709dbe8f1ab4c719ded3d7"
+    },
+    {
+      "path": "src/core/RobotContext.cpp",
+      "sha256": "fdf8011acf01861d49e4d644eddf66f6ea4325322da1b23dc5799aca83b0cda6"
+    },
+    {
+      "path": "src/core/Scheduler.cpp",
+      "sha256": "22b2520943fb6011508fd0c9f50e08f8513fb45f09ef0f008426668cf7cd09a8"
+    },
+    {
+      "path": "src/core/Scheduler.h",
+      "sha256": "a1c75f72bee2eb7c35a2f2514d057ea40dd790cdab3f4b57b82213e82637e2ab"
+    },
+    {
+      "path": "src/drivers/EncoderDriver.cpp",
+      "sha256": "666753a315b03f42a12a09f8eadaa66bf724cf6b11c8764c237df90ef571f746"
+    },
+    {
+      "path": "src/drivers/EncoderDriver.h",
+      "sha256": "2c27638a551e0d0bbfa116b983094bb3582b972f10cd405ff952a12352e9ff8c"
+    },
+    {
+      "path": "src/drivers/LineSensor.cpp",
+      "sha256": "fee5f060c98990b907fa837171c8a298cb311fdc936ca1060930f251f1df8a08"
+    },
+    {
+      "path": "src/drivers/LineSensor.h",
+      "sha256": "56fd4370a825d58b259f0861f3738a580b89c859a34578986e061349e4fbc738"
+    },
+    {
+      "path": "src/drivers/MotorDriver.h",
+      "sha256": "b05c4626a0a22ad15ce31cc20d9702d342d42f2c47829fb67e8d8a4a91b7dfe1"
+    },
+    {
+      "path": "src/drivers/UltrasonicSensor.cpp",
+      "sha256": "dcd0b0313a35ab9f55dc2c1619c13ea47da7d985c58e00cd66d3ccb695b5e937"
+    },
+    {
+      "path": "src/drivers/UltrasonicSensor.h",
+      "sha256": "e925defcf8f184d76a43286ab6c82dba7ec481b59dfb10ff32d2221a7e1fdb55"
+    },
+    {
+      "path": "src/main.cpp",
+      "sha256": "ae8625417c6d022e25c358f0056c6784d6f7914b962d7b707855cd836078529d"
+    },
+    {
+      "path": "src/safety/EncoderMonitor.cpp",
+      "sha256": "aa6d6e696e01babe9bf533e648cf53fba0d9ede82b7a62168940a72bbd2537df"
+    },
+    {
+      "path": "src/safety/EncoderMonitor.h",
+      "sha256": "f0e89696a37866f29a52e1d7d44fb1f896f5f4a1b284a9b069b33252be3c4c82"
+    },
+    {
+      "path": "src/safety/SafetyManager.h",
+      "sha256": "bd9d9dd1e88aa5fc258a056501bf375faf1ee3593cb61be1a9aee85cb790f968"
+    }
+  ]
+}

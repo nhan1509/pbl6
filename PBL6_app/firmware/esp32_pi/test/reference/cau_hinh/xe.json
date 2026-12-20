@@ -1,0 +1,81 @@
+{
+  "da_hieu_chinh": false,
+  "serial": "/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0",
+  "pwm_chay": 90,
+  "pwm_tiep_can": 90,
+  "phan_hoi_max_s": 0.6,
+  "frame_max_s": 0.5,
+  "tiep_can_max_s": 12,
+  "roi_moc_max_s": 6,
+  "max_di_den_s": 180,
+  "camera": {
+    "width": 640,
+    "height": 480,
+    "fps": 15,
+    "loai": "picamera2",
+    "camera_num": 0
+  },
+  "vach": {
+    "roi": [
+      0,
+      0.02,
+      1,
+      0.95
+    ],
+    "red_hsv": [
+      [
+        [
+          0,
+          100,
+          70
+        ],
+        [
+          10,
+          255,
+          255
+        ]
+      ],
+      [
+        [
+          170,
+          100,
+          70
+        ],
+        [
+          179,
+          255,
+          255
+        ]
+      ]
+    ],
+    "end_hsv": [
+      [
+        [
+          95,
+          100,
+          70
+        ],
+        [
+          130,
+          255,
+          255
+        ]
+      ]
+    ],
+    "area_min": 0.008,
+    "width_min": 0.25,
+    "aspect_min": 2.5,
+    "confirm_frames": 3,
+    "clear_frames": 5,
+    "y_tiep_can": 0.12,
+    "y_dung": 0.23,
+    "y_dung_max": 0.35,
+    "x_sai_so_max": 0.25,
+    "goc_max_do": 15,
+    "mat_moc_max_s": 0.5,
+    "khoang_cach_cap_do_max": 0.55,
+    "khoang_cach_cap_end_max": 0.55
+  },
+  "pwm_min": 90,
+  "pwm_max": 100
+}
