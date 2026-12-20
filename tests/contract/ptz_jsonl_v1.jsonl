@@ -1,0 +1,14 @@
+{"command_id":"PTZ_001","sequence":1,"type":"PTZ_HOME","payload":{}}
+{"command_id":"PTZ_002","sequence":2,"type":"PTZ_PAN","payload":{"pan":90}}
+{"command_id":"PTZ_003","sequence":3,"type":"PTZ_TILT","payload":{"tilt":80}}
+{"command_id":"PTZ_004","sequence":4,"type":"PTZ_Z","payload":{"z_mm":100}}
+{"command_id":"PTZ_005","sequence":5,"type":"PTZ_Z","payload":{"delta_mm":-1.25}}
+{"command_id":"PTZ_006","sequence":6,"type":"PTZ_PRESET","payload":{"pan":90,"tilt":80,"z_mm":100}}
+{"command_id":"PTZ_007","sequence":7,"type":"PTZ_STATUS","payload":{}}
+{"command_id":"PTZ_008","sequence":8,"type":"PTZ_STOP","payload":{}}
+{"command_id":"PTZ_009","sequence":9,"type":"PTZ_ESTOP","payload":{}}
+{"command_id":"PTZ_010","sequence":10,"type":"PTZ_CLEAR_FAULT","payload":{}}
+{"command_id":"PTZ_011","sequence":11,"type":"PTZ_ARM_UNLOADED","payload":{}}
+{"command_id":"PTZ_012","sequence":12,"type":"PTZ_PAIR","payload":{"pan":60,"tilt":120}}
+{"command_id":"PTZ_013","sequence":13,"type":"PTZ_STEPS","payload":{"steps":-512}}
+{"command_id":"PTZ_014","sequence":14,"type":"PTZ_CYCLE","payload":{"steps":25920}}
