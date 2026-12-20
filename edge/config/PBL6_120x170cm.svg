@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200mm" height="1700mm" viewBox="0 0 1200 1700">
+<rect width="1200" height="1700" fill="white"/>
+<path d="M100 335 V1350 A250 250 0 0 0 600 1350 V350 A250 250 0 0 1 1100 350 V1430" fill="none" stroke="black" stroke-width="30"/>
+<rect x="60" y="335.0" width="80" height="30" fill="black"/>
+<text x="230" y="365" text-anchor="start" font-family="Arial" font-size="45" font-weight="bold" fill="#29943c">START</text>
+<rect x="60" y="602.5" width="80" height="30" fill="black"/>
+<rect x="60" y="667.5" width="80" height="30" fill="black"/>
+<text x="230" y="665" text-anchor="start" font-family="Arial" font-size="45" font-weight="bold" fill="#3563ef">S01</text>
+<rect x="60" y="1002.5" width="80" height="30" fill="black"/>
+<rect x="60" y="1067.5" width="80" height="30" fill="black"/>
+<text x="230" y="1065" text-anchor="start" font-family="Arial" font-size="45" font-weight="bold" fill="#3563ef">S02</text>
+<rect x="560" y="1002.5" width="80" height="30" fill="black"/>
+<rect x="560" y="1067.5" width="80" height="30" fill="black"/>
+<text x="730" y="1065" text-anchor="start" font-family="Arial" font-size="45" font-weight="bold" fill="#3563ef">S03</text>
+<rect x="560" y="602.5" width="80" height="30" fill="black"/>
+<rect x="560" y="667.5" width="80" height="30" fill="black"/>
+<text x="730" y="665" text-anchor="start" font-family="Arial" font-size="45" font-weight="bold" fill="#3563ef">S04</text>
+<rect x="1060" y="602.5" width="80" height="30" fill="black"/>
+<rect x="1060" y="667.5" width="80" height="30" fill="black"/>
+<text x="970" y="665" text-anchor="end" font-family="Arial" font-size="45" font-weight="bold" fill="#3563ef">S05</text>
+<rect x="1060" y="1002.5" width="80" height="30" fill="black"/>
+<rect x="1060" y="1067.5" width="80" height="30" fill="black"/>
+<text x="970" y="1065" text-anchor="end" font-family="Arial" font-size="45" font-weight="bold" fill="#3563ef">S06</text>
+<rect x="1060" y="1270.0" width="80" height="30" fill="black"/>
+<rect x="1060" y="1335.0" width="80" height="30" fill="black"/>
+<rect x="1060" y="1400.0" width="80" height="30" fill="black"/>
+<text x="970" y="1365" text-anchor="end" font-family="Arial" font-size="45" font-weight="bold" fill="#d52525">END</text>
+</svg>

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "enabled": false,
+  "strategy": "STRAIGHT_REVERSE_REAPPROACH",
+  "last_path_max_age_s": 1.0,
+  "history_frames": 10,
+  "history_capacity": 20,
+  "minimum_direction_frames": 3,
+  "direction_consensus": 0.70,
+  "min_heading_rad": 0.45,
+  "min_path_confidence": 0.60,
+  "aligned_heading_rad": 0.25,
+  "aligned_lateral_m": 0.025,
+  "resume_heading_rad": 0.65,
+  "resume_lateral_m": 0.035,
+  "resume_min_confidence": 0.72,
+  "marker_width_factor": 2.20,
+  "wheel_diameter_mm": 65,
+  "wheelbase_mm": 130,
+  "pulses_per_turn": 20,
+  "encoder_max_age_s": 0.35,
+  "vision_max_age_s": 0.18
+}

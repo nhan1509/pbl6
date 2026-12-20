@@ -1,0 +1,23 @@
+version: 1
+events:
+  START_REACHED:
+  - mission_token
+  STATION_REACHED:
+  - mission_token
+  - ordinal
+  - distance_mm
+  - stopped
+  END_REACHED:
+  - mission_token
+  - stopped
+  FAULT:
+  - code
+  TELEMETRY:
+  - state
+  DONE:
+  - command_id
+  ACK:
+  - command_id
+  ERR:
+  - command_id
+  - code

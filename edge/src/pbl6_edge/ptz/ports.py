@@ -1,0 +1,6 @@
+from typing import Protocol
+
+
+class PTZService(Protocol):
+    def home(self) -> None: ...
+    def park(self) -> None: ...

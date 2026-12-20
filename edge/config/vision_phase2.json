@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "vision": {
+    "threshold_mode": "otsu",
+    "fixed_threshold": 105,
+    "adaptive_block_fraction": 0.58,
+    "adaptive_c": 8,
+    "gaussian_kernel": 5,
+    "morphology_kernel": 3,
+    "opening": true,
+    "closing": true,
+    "scanlines": 9,
+    "scan_top": 0.22,
+    "scan_bottom": 0.92,
+    "scan_band": 3,
+    "ema_alpha": 0.55,
+    "target_fps": 30,
+    "preview_fps": 8,
+    "jpeg_quality": 75
+  },
+  "calibrations": {
+    "320x240": {
+      "phase1-150mm": {
+        "camera_height_mm": 150,
+        "forward_mount_mm": null,
+        "lens_position": 7.547,
+        "line_width_mm": 30,
+        "expected_width_px": [[0.22, 128], [0.92, 125]],
+        "reference_center_fraction": 0.5,
+        "evaluation_row_fraction": 0.84,
+        "geometry_verified": false,
+        "pixel_to_mm": null
+      },
+      "phase1-200mm": {
+        "camera_height_mm": 200,
+        "forward_mount_mm": null,
+        "lens_position": 4.549,
+        "line_width_mm": 30,
+        "expected_width_px": [[0.22, 75], [0.92, 75]],
+        "reference_center_fraction": 0.5,
+        "evaluation_row_fraction": 0.84,
+        "geometry_verified": false,
+        "pixel_to_mm": null
+      },
+      "phase1-230mm": {
+        "camera_height_mm": 230,
+        "forward_mount_mm": 210,
+        "lens_position": 4.549,
+        "line_width_mm": 30,
+        "expected_width_px": [[0.22, 66], [0.92, 66]],
+        "reference_center_fraction": 0.46366657486910035,
+        "evaluation_row_fraction": 0.84,
+        "geometry_verified": true,
+        "pixel_to_mm": 0.46449
+      }
+    },
+    "640x480": {
+      "phase1-150mm": {
+        "camera_height_mm": 150,
+        "forward_mount_mm": null,
+        "lens_position": 7.547,
+        "line_width_mm": 30,
+        "expected_width_px": [[0.22, 256], [0.92, 250]],
+        "reference_center_fraction": 0.5,
+        "evaluation_row_fraction": 0.84,
+        "geometry_verified": false,
+        "pixel_to_mm": null
+      },
+      "phase1-200mm": {
+        "camera_height_mm": 200,
+        "forward_mount_mm": null,
+        "lens_position": 4.549,
+        "line_width_mm": 30,
+        "expected_width_px": [[0.22, 150], [0.92, 150]],
+        "reference_center_fraction": 0.5,
+        "evaluation_row_fraction": 0.84,
+        "geometry_verified": false,
+        "pixel_to_mm": null
+      }
+    }
+  }
+}

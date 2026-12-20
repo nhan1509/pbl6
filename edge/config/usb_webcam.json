@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "resolution": [320, 240],
+  "fps": 30,
+  "pixel_format": "MJPG",
+  "device": null,
+  "controls": {},
+  "meters_per_pixel_x": null,
+  "meters_per_pixel_y": null,
+  "calibration_verified": false,
+  "calibration_image": null,
+  "scan_top": 0.10,
+  "scan_bottom": 0.90,
+  "threshold_mode": "otsu"
+}

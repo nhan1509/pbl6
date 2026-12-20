@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "resolution": [
+    320,
+    240
+  ],
+  "fps": 30,
+  "pixel_format": "MJPG",
+  "device": "/dev/v4l/by-id/usb-046d_Brio_100_2443APP9EZ18-video-index0",
+  "controls": {},
+  "meters_per_pixel_x": 0.00047252787434884846,
+  "meters_per_pixel_y": 0.00047170511019058804,
+  "calibration_verified": true,
+  "calibration_image": "data/usb-camera-migration/brio100-live-check.png",
+  "scan_top": 0.1,
+  "scan_bottom": 0.9,
+  "threshold_mode": "otsu",
+  "measurement": {
+    "grid_mm": 10,
+    "x_spans": [
+      [
+        208,
+        10
+      ],
+      [
+        212,
+        10
+      ],
+      [
+        215,
+        10
+      ]
+    ],
+    "y_spans": [
+      [
+        213,
+        10
+      ],
+      [
+        211,
+        10
+      ],
+      [
+        212,
+        10
+      ]
+    ],
+    "status": "10 mm pitch and arrow direction confirmed by operator; affine scale verified for DRY_RUN only; actual axle offset and distortion remain pending hardware validation",
+    "x_rows_px": [
+      35,
+      75,
+      210
+    ],
+    "y_columns_px": [
+      83,
+      130,
+      175
+    ]
+  },
+  "lookahead_min_m": 0.13,
+  "lookahead_validation": "Dry-run candidate only: 40 captured frames around eight observed-radius failures; Otsu 150mm valid 19/40, 130mm valid 40/40; reference 190mm retained."
+}

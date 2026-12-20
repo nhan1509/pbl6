@@ -1,0 +1,51 @@
+"""Versioned USB camera and measured plane configuration."""
+import json
+from pathlib import Path
+from dataclasses import replace
+
+from .usb_webcam import UsbWebcam
+from ..vision.config import Calibration, VisionConfig, RESOLUTIONS
+from ..control.path_geometry.coordinates import CoordinateTransform
+from ..control.path_tracking import load_tracking
+
+
+def load_usb_profile(path):
+    data = json.loads(Path(path).read_text(encoding='utf-8'))
+    if data.get('version') != 1 or tuple(data['resolution']) not in RESOLUTIONS.values():
+        raise ValueError('Invalid USB camera profile')
+    if type(data['calibration_verified']) is not bool or not 1 <= data['fps'] <= 30 or len(data['pixel_format']) != 4:
+        raise ValueError('Invalid USB camera settings')
+    return data
+
+
+def usb_camera(profile, device=None):
+    if profile['calibration_verified'] and device and profile.get('device') and device != profile['device']:
+        raise ValueError('Selected webcam differs from calibrated device')
+    return UsbWebcam(profile['resolution'], device=device or profile.get('device'), target_fps=profile['fps'],
+                     pixel_format=profile['pixel_format'], controls=profile.get('controls'))
+
+
+def usb_tracking(profile, tracking_path, *, lookahead_mode=None, normal_refit=False):
+    size = tuple(profile['resolution'])
+    settings = replace(VisionConfig(), scan_top=profile['scan_top'], scan_bottom=profile['scan_bottom'],
+                       target_fps=profile['fps'], threshold_mode=profile['threshold_mode'])
+    ground = None
+    values = {}
+    if profile['calibration_verified']:
+        if not profile.get('calibration_image'):
+            raise ValueError('Verified USB profile requires a calibration image reference')
+        sx, sy = profile['meters_per_pixel_x'], profile['meters_per_pixel_y']
+        ground = CoordinateTransform.usb_ground(size, sx, sy)
+        values = {'geometry_verified': True, 'pixel_to_mm': sx*1000,
+                  'expected_width_px': ((0., .030/sx), (1., .030/sx))}
+    calibration = Calibration(size, mount_id='usb-200mm', camera_height_mm=200,
+                              forward_mount_mm=150, reference_center_fraction=.5,
+                              evaluation_row_fraction=.5, lens_position=0., **values)
+    tracker = load_tracking(tracking_path, 'ground-usb', lookahead_mode=lookahead_mode,
+                            normal_refit=normal_refit, ground_override=ground)
+    if 'lookahead_min_m' in profile:
+        minimum = profile['lookahead_min_m']
+        if not isinstance(minimum, (int, float)) or isinstance(minimum, bool) or not 0 < minimum <= tracker.lookahead.base_distance:
+            raise ValueError('Invalid measured USB lookahead minimum')
+        tracker.lookahead = replace(tracker.lookahead, min_distance=minimum)
+    return settings, calibration, tracker

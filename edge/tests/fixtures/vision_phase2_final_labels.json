@@ -1,0 +1,43 @@
+{
+  "200mmlan2-320x240.png": {
+    "scenario": "single_marker",
+    "line_present": true,
+    "row": 201,
+    "center_x": 162.5,
+    "edges_px": [124.5, 200.5],
+    "marker_bands_y": [[73, 158]],
+    "mount": "phase1-200mm"
+  },
+  "200mmlan3-320x240.png": {
+    "scenario": "double_marker_partial_view",
+    "line_present": true,
+    "center_x": null,
+    "marker_bands_y": [[0, 45], [126, 213]],
+    "mount": "phase1-200mm",
+    "notes": "Evaluation row 201 crosses the lower marker. The first marker is clipped by the top of the image."
+  },
+  "line-den-thang-320x240.png": {
+    "scenario": "straight_right_with_shadow",
+    "line_present": true,
+    "row": 201,
+    "center_x": 174.0,
+    "edges_px": [107.5, 240.5],
+    "mount": "phase1-150mm"
+  },
+  "line-den-thang-dothuoc2-320x240.png": {
+    "scenario": "straight_right_with_ruler",
+    "line_present": true,
+    "row": 201,
+    "center_x": 173.0,
+    "edges_px": [106.5, 239.5],
+    "mount": "phase1-150mm"
+  },
+  "cua-bat-sang-deu-320x240.png": {
+    "scenario": "curve_right_even_light",
+    "line_present": true,
+    "row": 201,
+    "center_x": 108.0,
+    "edges_px": [51.5, 164.5],
+    "mount": "phase1-150mm"
+  }
+}

@@ -1,0 +1,29 @@
+line_pins:
+- 16
+- 17
+- 21
+- 32
+black_level: HIGH
+pitch_mm: 15
+height_mm: 5
+line_width_mm: 30
+bar_length_mm: 150
+bar_width_mm: 40
+gap_mm: 60
+group_gap_min_mm: 250
+bar_valid_mm:
+- 25
+- 60
+gap_valid_mm:
+- 40
+- 80
+end_gap_mm: 100
+sample_ms: 5
+control_ms: 10
+confirm_ms: 15
+follow_mm_s: 150
+marker_mm_s: 80
+encoder_mm_per_pulse: null
+max_mission_distance_mm: null
+max_mission_duration_s: null
+calibrated: false

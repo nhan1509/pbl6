@@ -1,0 +1,48 @@
+{
+    "version": 1,
+    "source": "SIM",
+    "presets": {
+        "HOME": {
+            "pan_angle": 90,
+            "tilt_angle": 90,
+            "z_position_mm": 0,
+            "settling_time_ms": 100,
+            "capture_enabled": false
+        },
+        "FRONT": {
+            "pan_angle": 90,
+            "tilt_angle": 90,
+            "z_position_mm": 50,
+            "settling_time_ms": 100,
+            "capture_enabled": true
+        },
+        "LEFT": {
+            "pan_angle": 45,
+            "tilt_angle": 90,
+            "z_position_mm": 100,
+            "settling_time_ms": 100,
+            "capture_enabled": true
+        },
+        "CENTER": {
+            "pan_angle": 90,
+            "tilt_angle": 90,
+            "z_position_mm": 100,
+            "settling_time_ms": 100,
+            "capture_enabled": true
+        },
+        "RIGHT": {
+            "pan_angle": 135,
+            "tilt_angle": 90,
+            "z_position_mm": 100,
+            "settling_time_ms": 100,
+            "capture_enabled": true
+        },
+        "HIGH": {
+            "pan_angle": 90,
+            "tilt_angle": 110,
+            "z_position_mm": 180,
+            "settling_time_ms": 100,
+            "capture_enabled": true
+        }
+    }
+}

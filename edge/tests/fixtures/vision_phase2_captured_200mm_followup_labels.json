@@ -1,0 +1,132 @@
+{
+  "cua-phai-20261209T063146200Z-54131.png": {
+    "scenario": "cua-phai",
+    "line_present": true,
+    "row": 201,
+    "edges_px": [
+      121.5,
+      199.5
+    ],
+    "center_x": 160.5
+  },
+  "cua-trai-20261209T063404321Z-58277.png": {
+    "scenario": "cua-trai",
+    "line_present": true,
+    "row": 201,
+    "edges_px": [
+      111.5,
+      190.5
+    ],
+    "center_x": 151.0
+  },
+  "marker-ba-200mm-01-20261209T063549093Z-61421.png": {
+    "scenario": "marker-ba-200mm",
+    "line_present": true,
+    "row": 201,
+    "edges_px": [
+      119.5,
+      194.5
+    ],
+    "center_x": 157.0,
+    "marker_bands_y": [
+      [
+        33,
+        111
+      ]
+    ]
+  },
+  "marker-ba-200mm-02-20261209T063621014Z-62376.png": {
+    "scenario": "marker-ba-200mm",
+    "line_present": true,
+    "row": 201,
+    "edges_px": [
+      130.5,
+      205.5
+    ],
+    "center_x": 168.0,
+    "marker_bands_y": [
+      [
+        0,
+        30
+      ],
+      [
+        112,
+        191
+      ]
+    ]
+  },
+  "marker-ba-200mm-03-20261209T063637352Z-62868.png": {
+    "scenario": "marker-ba-200mm",
+    "line_present": true,
+    "row": 201,
+    "edges_px": null,
+    "center_x": null,
+    "marker_bands_y": [
+      [
+        13,
+        89
+      ],
+      [
+        172,
+        239
+      ]
+    ]
+  },
+  "marker-ba-200mm-04-20261209T063655485Z-63412.png": {
+    "scenario": "marker-ba-200mm",
+    "line_present": true,
+    "row": 201,
+    "edges_px": [
+      133.5,
+      207.5
+    ],
+    "center_x": 170.5,
+    "marker_bands_y": [
+      [
+        76,
+        152
+      ],
+      [
+        236,
+        239
+      ]
+    ]
+  },
+  "marker-ba-200mm-05-20261209T063719951Z-64147.png": {
+    "scenario": "marker-ba-200mm",
+    "line_present": true,
+    "row": 201,
+    "edges_px": null,
+    "center_x": null,
+    "marker_bands_y": [
+      [
+        0,
+        69
+      ],
+      [
+        149,
+        234
+      ]
+    ]
+  },
+  "marker-ba-20261200mm-05-209T063733834Z-64562.png": {
+    "scenario": "marker-ba-200mm",
+    "line_present": true,
+    "row": 201,
+    "edges_px": [
+      108.5,
+      183.5
+    ],
+    "center_x": 146.0,
+    "marker_bands_y": [
+      [
+        76,
+        160
+      ],
+      [
+        236,
+        239
+      ]
+    ]
+  }
+}

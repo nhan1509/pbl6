@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pbl6-edge"
+version = "0.1.0"
+requires-python = ">=3.9"
+
+[project.optional-dependencies]
+hardware = ["pyserial==3.5"]
+
+[project.scripts]
+pbl6-edge = "pbl6_edge.__main__:main"

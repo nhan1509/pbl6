@@ -1,0 +1,45 @@
+version: 1
+commands:
+  HELLO:
+    target: both
+    payload: []
+  START:
+    target: esp
+    payload:
+    - mission_token
+  RESUME:
+    target: esp
+    payload:
+    - mission_token
+  STOP:
+    target: both
+    payload: []
+  E_STOP:
+    target: both
+    payload: []
+  HEARTBEAT:
+    target: both
+    payload:
+    - motion_permit
+  MANUAL_DRIVE:
+    target: esp
+    payload:
+    - left_mm_s
+    - right_mm_s
+    - lease_ms
+  HOME:
+    target: uno
+    payload: []
+  PARK:
+    target: uno
+    payload: []
+  MOVE_PTZ:
+    target: uno
+    payload:
+    - pan_deg
+    - tilt_deg
+    - z_mm
+  EVENT_ACK:
+    target: both
+    payload:
+    - event_id

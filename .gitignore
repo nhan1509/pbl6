@@ -1,0 +1,22 @@
+# Local credentials and calibration overrides
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.yaml
+# Build and Python outputs
+.pio/
+.venv/
+.venv-vision/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+*.exe
+# Runtime data
+data/
+*.sqlite*
+*.log
+edge/models/*
+!edge/models/README.md

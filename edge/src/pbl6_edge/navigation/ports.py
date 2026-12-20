@@ -1,0 +1,6 @@
+from typing import Protocol
+
+
+class NavigationService(Protocol):
+    def start(self, mission_token: str) -> None: ...
+    def stop(self) -> None: ...
