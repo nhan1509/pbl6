@@ -167,7 +167,7 @@ nằm trong fixture() của [test native](../test/phase92_test.cpp). Không sao 
 | --- | --- |
 | pan, tilt | minimum, neutral, maximum theo độ, degreesPerSecond, pulse theo thứ tự minUs, maxUs, parkUs |
 | PWM và thời gian | pwmHz, servoPeriodUs, settleUs, debounceUs, linkTimeoutUs, moveTimeoutUs, homeTimeoutUs |
-| Cơ khí Z | travelMm tối đa 200, stepsPerMm, backoffMm, reversed |
+| Cơ khí Z | travelMm tối đa 150, stepsPerMm, backoffMm, reversed |
 | Chuyển động Z | minStepUs, speed, approachSpeed, slowSpeed theo half-step/s, acceleration theo half-step/s², maxHomeSteps |
 | Công tắc | lower và upper có Pull::Up hoặc Pull::Down, nc true cho NC, false cho NO |
 | Điều kiện mở | wiringVerified, powerVerified, limitsVerified, mechanicallySafeOnRelease, calibrated đều cần bằng chứng và xác nhận |

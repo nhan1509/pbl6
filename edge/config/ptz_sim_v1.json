@@ -40,7 +40,7 @@
         "HIGH": {
             "pan_angle": 90,
             "tilt_angle": 110,
-            "z_position_mm": 180,
+            "z_position_mm": 150,
             "settling_time_ms": 100,
             "capture_enabled": true
         }

@@ -10,10 +10,10 @@ Phép thử không xác nhận mốc cơ khí Z. Người vận hành đã xác 
 
 [SG90 data sheet](https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/09/sg90_datasheet.pdf)
 cho giá trị tham khảo 50 Hz và xung giữa 1500 µs. [PanBenchConfig.h](../include/config/PanBenchConfig.h)
-giới hạn thử 1333–1667 µs, thay đổi tối đa 334 µs mỗi lệnh. Quy ước danh nghĩa 0–180° ứng với 1000–2000 µs. Bản thử nhanh gửi ngay xung đích ở chu kỳ kế tiếp,
+giới hạn thử 544–2400 µs, thay đổi tối đa 1856 µs mỗi lệnh. Quy ước danh nghĩa 0–180° ứng với 544–2400 µs. Bản thử tăng hoặc giảm tối đa 20 µs mỗi chu kỳ,
 giữ 50 Hz. Servo tự quyết định tốc độ cơ học. [Tower Pro](https://towerpro.com.tw/product/sg90-analog/)
 công bố thông số tốc độ cho mẫu SG90 Analog, chưa đo tốc độ của servo trên bo này.
-Cần nạp lại firmware Pan nếu trước đây dùng bản giới hạn 25 hoặc 100 µs. Vị trí ban đầu chưa biết, servo có thể quay
+Cần nạp lại firmware Pan nếu trước đây dùng bản giới hạn 60–120°. Chỉ thử khi đã xác minh servo phù hợp dải xung này. Vị trí ban đầu chưa biết, servo có thể quay
 ngay khi nhận xung giữa. Không dùng với servo quay liên tục. Không suy ra góc tuyệt đối từ các xung.
 
 ## Thao tác trên Windows
@@ -22,7 +22,7 @@ ngay khi nhận xung giữa. Không dùng với servo quay liên tục. Không s
    Cả hai limit phải nhả. Xác nhận lại cổng CH343 bằng `pio device list`.
 2. Từ thư mục gốc, nạp riêng profile Pan bằng các lệnh dưới đây. Profile này thay firmware
    đang chạy trên bo cho tới lần nạp tiếp theo. Khi nạp xong, chỉ cấp nguồn nhánh Pan đã kiểm tra.
-   Giữ nguồn bánh xe, Tilt và Z ngắt trong suốt phép thử.
+   Giữ nguồn bánh xe và Z ngắt trong suốt phép thử.
 
 ```powershell
 $env:UV_OFFLINE = "1"
@@ -36,7 +36,7 @@ pio run -d firmware/esp32s3 -e n8r2_pan_bench -t upload --upload-port COM8
 ```
 
 4. Gõ **y** và Enter một lần để bắt đầu. Nhập khác hoặc Enter trống để hủy.
-   Khởi tạo ở giữa (1500 µs), rồi thử 60° (1333 µs) và 120° (1667 µs). Mỗi nấc chỉ gửi khi nấc trước
+   Khởi tạo ở giữa (1472 µs), rồi thử 0° (544 µs) và 180° (2400 µs). Mỗi nấc chỉ gửi khi nấc trước
    đã có phản hồi DONE. Kết thúc bằng STOP. Không cần nhập số hay xác nhận theo đồng hồ.
    Ctrl+C trong phiên yêu cầu ngắt khẩn. Nếu rung mạnh, kẹt, nóng, quay liên tục hoặc mất phản hồi,
    ngắt ngay nguồn Pan độc lập. Không chờ timeout hay dựa vào UART để bảo vệ phần cứng.
@@ -62,11 +62,11 @@ Console cục bộ dùng COM8 115200 8N1, LF. Không mở terminal và công c�
 | --- | --- |
 | STATUS | Đọc trạng thái, không gia hạn thời gian |
 | ARM PAN | IDLE → ARMED khi boot đạt và cả hai limit LOW liên tục 50 ms. Chưa có PWM |
-| PAN 1500 | Lệnh đầu bắt buộc tại giữa, sau đó cho phép PAN với số µs trong giới hạn |
+| PAN 1472 | Lệnh đầu bắt buộc tại giữa, sau đó cho phép PAN với số µs trong giới hạn |
 | STOP | Nhả PWM và về IDLE nếu đang hoạt động. Không xóa lỗi |
 | ! hoặc ESTOP | Chốt ESTOP. Firmware nhận ký tự ! ngay cả khi dòng chưa kết thúc |
 
-ACCEPTED → RAMPING → SETTLING → HOLDING/DONE. Mỗi 20 ms cập nhật tối đa 334 µs, chờ 800 ms sau
+ACCEPTED → RAMPING → SETTLING → HOLDING/DONE. Mỗi 20 ms cập nhật tối đa 20 µs, chờ 800 ms sau
 xung cuối. DONE chỉ xác nhận chuỗi lệnh. Chỉ một lệnh đang chạy, không tự thử lại. Chốt lỗi khi
 limit HIGH, lệnh sai trong phiên, quá hạn, lỗi I/O hoặc PWM. Mất cáp UART không được phát hiện
 tức thì, firmware ngắt PWM theo hạn 10 giây từ lệnh điều khiển cuối. Không để thiết bị chạy không giám sát.

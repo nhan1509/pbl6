@@ -15,7 +15,7 @@ struct SimAxis {
 };
 struct PanServoController : SimAxis<180> {};
 struct TiltServoController : SimAxis<180> {};
-struct ZAxisController : SimAxis<200> {};
+struct ZAxisController : SimAxis<150> {};
 
 struct Inputs {
     bool minActive = false, maxActive = false, hardwareFault = false, stalled = false;
@@ -23,10 +23,10 @@ struct Inputs {
 struct LimitSwitchManager {
     bool low, high;
     LimitSwitchManager(int z, Inputs in)
-        : low(z == 0 || in.minActive), high(z == 200 || in.maxActive) {}
+        : low(z == 0 || in.minActive), high(z == 150 || in.maxActive) {}
     const char* error(int z) const {
         if (low && high) return "CONTRADICTORY";
-        if ((low && z != 0) || (high && z != 200)) return "LIMIT";
+        if ((low && z != 0) || (high && z != 150)) return "LIMIT";
         return nullptr;
     }
 };

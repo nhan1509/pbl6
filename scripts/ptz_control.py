@@ -1,4 +1,4 @@
-"""Điều khiển PTZ không tải trên USB Native của ESP32-S3 (n8r2_ptz)."""
+"""Điều khiển Pan–Z không tải trên USB Native của ESP32-S3 (n8r2_ptz)."""
 import argparse
 from pathlib import Path
 from queue import Empty, Queue
@@ -22,6 +22,8 @@ class Console:
         self.next_status = 0
         self.last = None
         self.last_reply = None
+        self.home_started = None
+        self.z_run = None
 
     def permits_motion(self):
         # SerialMode.PTZ_MANUAL independently blocks vehicle ARM.
@@ -45,6 +47,7 @@ class Console:
         if urgent:
             self.enabled = False
             self.pending.clear()
+            self.z_run = None
         self.high = seq
         self.pending[key] = (name, now + .8, quiet)
         self.next_status = now + .25
@@ -61,6 +64,10 @@ class Console:
             name, deadline, quiet = self.pending[key]
             status = data["status"]
             if status == "ACCEPTED":
+                if name == "z":
+                    self.z_run = (key, now)
+                if name == "home":
+                    self.home_started = now
                 if name not in ("arm", "clear", "stop", "estop", "status"):
                     self.pending[key] = (name, now + 52, quiet)
                     print(f"----\n{name} ACCEPTED")
@@ -78,21 +85,39 @@ class Console:
                 self.enabled = True
             stable = data.get("stable")
             state = (data["ptz_state"], data["error"], data["armed"], data["reversals"],
-                     stable, data["z_min"], data["z_max"])
+                     stable, data["z_min"], data["z_max"], data.get("home", "?"))
             previous_reply = self.last_reply
             self.last_reply = now
             if not quiet or state != self.last:
+                elapsed = "" if self.home_started is None else f" t={now - self.home_started:.1f}s"
                 print(f"----\n{name} {status} {state[0]} {state[1]} arm={state[2]} "
-                      f"Pan={data['pan_commanded']} Tilt={data['tilt_commanded']} "
+                      f"Pan={data['pan_commanded']} "
                       f"Z={data['z_estimated_mm']} mm MIN={data['z_min']} MAX={data['z_max']} "
-                      f"stable={stable} steps={data['steps']} dir={data['dir']} đảo={state[3]}")
+                      f"stable={stable} HOME={state[7]}{elapsed} "
+                      f"Z/CYCLE steps={data['steps']} dir={data['dir']} đảo={state[3]}")
                 if state[0] in ("FAULT", "ESTOP"):
+                    if state[1] in ("STUCK_OR_OPEN", "MIN_STUCK_OR_OPEN"):
+                        limit = "MIN" if state[1] == "MIN_STUCK_OR_OPEN" or state[5] else "MAX"
+                        print(f"{limit} chưa nhả hoặc dây NC bị hở. Dừng thử, đỡ trục và ngắt nguồn cơ cấu. "
+                              "Không tăng số bước. Kiểm tra con trượt, công tắc và dây trước khi chạy lại.")
                     if state[1] == "LINK_LOST" and previous_reply is not None:
                         print(f"Khoảng cách giữa hai phản hồi PTZ trên máy tính {(now - previous_reply)*1000:.0f} ms.")
                     print("PTZ đang khóa. Kiểm tra kết nối và cơ cấu, nhả hai công tắc. "
                           "Khi MIN=0 MAX=0 stable=1, gõ clear rồi arm.")
                 elif name == "arm" and status == "REJECTED" and stable == 0:
                     print("Tín hiệu MIN/MAX chưa ổn định đủ 50 ms. Gõ status, đợi stable=1 rồi gõ lại arm.")
+            if name in ("home", "stop", "estop") or state[0] in ("FAULT", "ESTOP"):
+                self.home_started = None
+            if self.z_run and self.z_run[0] == key:
+                duration = now - self.z_run[1]
+                self.z_run = None
+                if status == "EXECUTED" and data["error"] == "NONE":
+                    # Wall time includes USB delays and the 300 ms settling period.
+                    moving = duration - .300
+                    print(f"Z tổng {duration:.3f} s (gồm 0.300 s chờ ổn định).")
+                    if moving >= .5:
+                        rpm = data["steps"] * 60 / (4096 * moving)
+                        print(f"Tốc độ lệnh ước tính {rpm:.2f} RPM. Chưa đo chuyển động thực.")
             self.last = state
         if any(now >= deadline for _, deadline, _ in self.pending.values()):
             raise OSError("Quá hạn phản hồi PTZ.")
@@ -131,6 +156,7 @@ def run(port):
             console.pump(now)
             if console.ready and not listening:
                 print("----\nChỉ chạy không tải. Ctrl+C ngắt khẩn PTZ. Chờ EXECUTED giữa các lệnh.")
+                print("Pan 0–180° (544–2400 µs). Thử từ giữa, dừng ngay nếu chạm chặn hoặc rung.")
                 print(HELP)
                 Thread(target=read_keys, args=(lines,), daemon=True).start()
                 listening = True

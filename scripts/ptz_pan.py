@@ -13,7 +13,7 @@ REPLY = re.compile(
     rb"pwm=([01]) us=(\d+) target=(\d+) verified=0"
 )
 # Mandatory center initialization, followed by the two nominal SG90 targets.
-TARGETS = ((None, 1500), (60, 1333), (120, 1667))
+TARGETS = ((None, 1472), (0, 544), (180, 2400))
 STEPS = tuple(pulse for _, pulse in TARGETS)
 
 
@@ -82,7 +82,7 @@ def ready(port):
 
 
 def expect(port, event, state, pulse, target):
-    reply = receive(port)
+    reply = receive(port, 3.5 if event == b"DONE" else 1.5)
     if (not reply or reply[:2] != (event, state) or reply[3:] !=
             (1, 1, int(pulse != 0), pulse, target)):
         raise BenchError(f"Thiếu hoặc sai phản hồi {event.decode()}")
@@ -119,7 +119,7 @@ def emergency_stop(port, record):
 
 def _sequence(port, record):
     ready(port)
-    print("Pan GPIO1 sẵn sàng. Khởi tạo giữa, thử 60° → 120° rồi tắt PWM.")
+    print("Pan GPIO1 sẵn sàng. Khởi tạo giữa, thử 0° → 180° rồi tắt PWM.")
     print("Ctrl+C để ngắt khẩn. Nếu kẹt hoặc rung mạnh, ngắt nguồn Pan ngay.")
     if input("Gõ y rồi Enter để chạy, phím khác để hủy: ").strip().lower() != "y":
         record.update(stop_reason="CANCELLED", pwm_off_confirmed=True)
@@ -158,7 +158,7 @@ def main():
         import serial
     except ImportError:
         parser.error("Cần pyserial. Dùng Python của PlatformIO.")
-    print("Chỉ thử SG90 Pan đã tháo tải. Giữ Tilt, Z và bánh xe ngắt nguồn.")
+    print("Chỉ thử SG90 Pan đã tháo tải. Giữ Z và bánh xe ngắt nguồn.")
     now = datetime.now(timezone.utc)
     record = dict(version=1, utc=now.isoformat(), port=args.port, commanded_us=[],
                   verified_physical=False, pwm_off_confirmed=False, result="ABORTED")
@@ -172,7 +172,7 @@ def main():
         record["error"] = str(exc) or type(exc).__name__
         print("Đã ngắt phiên.", str(exc))
         if record.get("firmware_reason") in ("ERR DELTA", "ERR RANGE"):
-            print("Kiểm tra đã nạp bản n8r2_pan_bench hỗ trợ 60° và 120°.")
+            print("Kiểm tra đã nạp bản n8r2_pan_bench hỗ trợ 0° và 180°.")
         if record["pwm_off_confirmed"]:
             print("Firmware báo PWM đã tắt. Ngắt nguồn Pan, kiểm tra nguyên nhân rồi nhấn RESET trên bo.")
         else:

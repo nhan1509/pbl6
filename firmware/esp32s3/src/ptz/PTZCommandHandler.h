@@ -78,7 +78,7 @@ class PTZCommandHandler {
             uint32_t pan, tilt, z;
             if (!field(raw, "pan", pan) || !field(raw, "tilt", tilt) || !field(raw, "z", z))
                 return reject("SCHEMA");
-            if (pan > 180 || tilt > 180 || z > 200) return reject("RANGE");
+            if (pan > 180 || tilt > 180 || z > 150) return reject("RANGE");
             target = {int(pan), int(tilt), int(z)};
         }
         if (!raw.empty()) return reject("SCHEMA");

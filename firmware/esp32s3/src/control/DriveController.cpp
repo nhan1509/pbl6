@@ -76,6 +76,7 @@ Request DriveController::arm(uint32_t now) {
     report_.state = DriveState::Armed;
     since_ = now;
     pivotUsed_ = pivotActive_ = false;
+    turnUsed_ = false;
     pivotSide_ = 0;
     return Request::Ok;
 }
@@ -167,14 +168,26 @@ Request DriveController::autonomousPwm(uint32_t now, const std::array<int, 2>& d
     return Request::Ok;
 }
 
+bool DriveController::manualRequestAllowed(const std::array<int, 2>& duty, uint32_t leaseUs) const {
+    const int low = std::min(duty[0], duty[1]), high = std::max(duty[0], duty[1]);
+    const bool turn = turnReverseDuty() && low < 0 && high > 0;
+    return leaseUs && leaseUs <= (turn ? turnLeaseUs : manualPwmLeaseUs) &&
+           low >= -(turn ? turnReverseDuty() : manualReverseDuty) && high <= config_.pwm.maxDuty;
+}
+
 Request DriveController::manualPwm(uint32_t now, const std::array<int, 2>& duty, uint32_t leaseUs) {
     tick(now);
     if (!config_.allowManualPwm || recoveryOwner_ || pivotUsed_) return Request::Locked;
     if (report_.state != DriveState::Armed &&
         !(report_.state == DriveState::Running && directPwm_)) return Request::Locked;
-    if (!leaseUs || leaseUs > manualPwmLeaseUs) return Request::Invalid;
-    for (const int value : duty) {
-        if (value < -manualReverseDuty || value > config_.pwm.maxDuty) return Request::Invalid;
+    if (!manualRequestAllowed(duty, leaseUs)) return Request::Invalid;
+    if (std::min(duty[0], duty[1]) < -manualReverseDuty || leaseUs > manualPwmLeaseUs) {
+        if (!turnUsed_) {
+            turnUsed_ = true;
+            turnStartedAt_ = now;
+        }
+        const auto elapsed = now - turnStartedAt_;
+        if (elapsed >= turnWindowUs || leaseUs > turnWindowUs - elapsed) return Request::Invalid;
     }
     if (!duty[0] && !duty[1]) {
         // A released manual control stops the bridge but keeps the explicit

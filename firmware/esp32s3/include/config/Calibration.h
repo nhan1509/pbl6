@@ -49,7 +49,7 @@ struct ServoRange {
 };
 
 struct PTZConfig {
-    ServoRange pan{}, tilt{};
+    ServoRange pan{}, tilt{};  // Reserved Tilt bytes keep the NVS layout unchanged.
     uint32_t stepsPerMillimetreMilli = 0;
     uint32_t zTravelSteps = 0;
     Polarity limitActiveLevel = Polarity::Unset;
@@ -81,7 +81,7 @@ struct Calibration {
             && sonar.stopDistanceMm < sonar.slowDistanceMm
             && marker.minGapMm > 0 && marker.minGapMm <= marker.maxGapMm
             && marker.maxGapMm < marker.endGapMm && marker.endGapMm < marker.minGroupGapMm
-            && ptz.pan.valid() && ptz.tilt.valid() && ptz.stepsPerMillimetreMilli > 0
+            && ptz.pan.valid() && ptz.stepsPerMillimetreMilli > 0
             && ptz.zTravelSteps > 0 && validPolarity(ptz.limitActiveLevel)
             && safety.heartbeatTimeoutMs > 0 && safety.manualLeaseMs > 0;
     }

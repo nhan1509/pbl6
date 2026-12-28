@@ -7,6 +7,9 @@ inline constexpr int pivotReverseDuty = 180, pivotForwardDuty = 190;
 inline constexpr uint32_t pivotLeaseUs = 100000, pivotWindowUs = 300000;
 inline constexpr int manualReverseDuty = 180;
 inline constexpr uint32_t manualPwmLeaseUs = 200000;
+// An in-place half turn under load needs more than manualReverseDuty: the loaded
+// wheel map starts near duty 185. Only counter-rotating wheels may use it.
+inline constexpr uint32_t turnLeaseUs = 300000, turnWindowUs = 15000000;
 class DriveController;
 
 class DrivePermit final : public MotionPermit {
@@ -41,6 +44,7 @@ struct DriveConfig {
     uint32_t stallStartupUs = 350000, stallLimitUs = 2500000;
     bool calibrationVerified = false, allowReverse = false, allowSpin = false, allowPivotPwm = false;
     bool allowManualPwm = false;
+    int turnReverseDuty = 0; // 0 disables the in-place turn.
 };
 
 struct WheelReport {
@@ -87,6 +91,8 @@ public:
     const DriveReport& report() const { return report_; }
     uint16_t pwmLimit() const { return config_.pwm.maxDuty; }
     bool manualPwmAllowed() const { return config_.allowManualPwm; }
+    bool manualRequestAllowed(const std::array<int, 2>& duty, uint32_t leaseUs) const;
+    int turnReverseDuty() const { return config_.allowManualPwm ? config_.turnReverseDuty : 0; }
     bool calibrated() const;
 
 private:
@@ -115,6 +121,8 @@ private:
     uint32_t pivotStartedAt_ = 0;
     int pivotSide_ = 0;
     bool pivotUsed_ = false, pivotActive_ = false;
+    uint32_t turnStartedAt_ = 0;
+    bool turnUsed_ = false;
     bool recoveryOwner_ = false;
     bool safeBoot_ = false, encoderOk_ = false, directPwm_ = false;
 };

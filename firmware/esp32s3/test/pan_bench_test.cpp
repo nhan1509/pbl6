@@ -66,12 +66,12 @@ struct Rig {
     }
     void center() {
         arm();
-        send("PAN 1500\n");
+        send("PAN 1472\n");
         assert(has("ACCEPTED") && !io.attached);
         tick(pan::frameUs);
-        assert(io.attached && io.dutyLog.back() == 1500U * 16384 / 20000);
+        assert(io.attached && io.dutyLog.back() == 1472U * 16384 / 20000);
         tick(pan::settleUs);
-        assert(has("DONE") && has("us=1500"));
+        assert(has("DONE") && has("us=1472"));
     }
 };
 }
@@ -84,7 +84,7 @@ int main(int argc, char** argv) {
         std::string line;
         while (std::getline(std::cin, line)) {
             rig.send(line + "\n");
-            rig.tick(pan::frameUs);
+            for (unsigned i = 0; i <= pan::maxDeltaUs / pan::incrementUs; ++i) rig.tick(pan::frameUs);
             rig.tick(pan::settleUs);
         }
         assert(!rig.io.attached);
@@ -94,22 +94,26 @@ int main(int argc, char** argv) {
     r.send("ARM PAN\n");
     assert(has("INTERLOCK") && !r.io.attached);
     r.center();
-    for (unsigned target : {1333U, 1667U}) {
+    unsigned pulse = 1472;
+    for (unsigned target : {544U, 2400U}) {
         const auto count = r.io.dutyLog.size();
         r.send("PAN " + std::to_string(target) + "\n");
         assert(has("ACCEPTED"));
-        r.tick(pan::frameUs);
-        assert(r.io.dutyLog.size() == count + 1);
-        assert(r.io.dutyLog.back() == target * 16384 / 20000);
+        while (pulse != target) {
+            pulse = pulse < target ? std::min(target, pulse + 20) : std::max(target, pulse - 20);
+            r.tick(pan::frameUs);
+            assert(r.io.dutyLog.back() == pulse * 16384 / 20000);
+        }
+        assert(r.io.dutyLog.size() > count + 1);
         r.tick(pan::settleUs);
         assert(has("DONE"));
     }
     r.send("STOP\n");
     assert(!r.io.attached && has("IDLE"));
-    r.send("PAN 1500\n");
+    r.send("PAN 1472\n");
     assert(has("ERR STATE"));
-    for (auto bad : {"PAN 1668\n", "PAN 1332\n", "PAN 1525\n", "PAN 1500x\n",
-                     "TILT 1500\n", "ARM LIFTED\n", "0123456789012345678901234\n"}) {
+    for (auto bad : {"PAN 2401\n", "PAN 543\n", "PAN 1525\n", "PAN 1472x\n",
+                     "TILT 1472\n", "ARM LIFTED\n", "0123456789012345678901234\n"}) {
         Rig badInput;
         badInput.arm();
         badInput.send(bad);
@@ -117,7 +121,7 @@ int main(int argc, char** argv) {
     }
     Rig bounds;
     bounds.center();
-    bounds.send("PAN 1668\n");
+    bounds.send("PAN 2401\n");
     assert(!bounds.io.attached && has("RANGE"));
     Rig estop;
     estop.center();
@@ -146,7 +150,7 @@ int main(int argc, char** argv) {
     lease.center();
     for (int i = 0; i < 5; ++i) {
         lease.tick(5000000);
-        lease.send("PAN 1500\n");
+        lease.send("PAN 1472\n");
         lease.tick(pan::frameUs);
         lease.tick(pan::settleUs);
     }
@@ -155,7 +159,7 @@ int main(int argc, char** argv) {
     Rig fail;
     fail.arm();
     fail.io.pwmOk = false;
-    fail.send("PAN 1500\n");
+    fail.send("PAN 1472\n");
     fail.tick(pan::frameUs);
     assert(has("FAULT") && !fail.io.attached);
     Rig boot;
@@ -164,5 +168,5 @@ int main(int argc, char** argv) {
     boot.tick(pan::releasedUs);
     boot.send("ARM PAN\nSTATUS\n");
     assert(has("LOCKED") && !boot.io.attached);
-    puts("Phase 9.3.2 Pan bench isolation, limits, single-frame PWM and shutdown passed");
+    puts("Phase 9.3.2 Pan bench isolation, limits, ramped PWM and shutdown passed");
 }

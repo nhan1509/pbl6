@@ -5,22 +5,27 @@ from dataclasses import replace
 from itertools import count
 
 from .frame import Frame, decode, encode
-from .serial_service import (FIELD_PWM_LIMIT, FIELD_PWM_PROFILE, EXPERIMENTAL_PWM_PROFILE, LIFTED_PWM_LIMIT, LIFTED_PWM_PROFILE,
+from .serial_service import (FIELD_PWM_LIMIT, FIELD_PWM_PROFILE, EXPERIMENTAL_PWM_PROFILE, MISSION_PWM_PROFILE, LIFTED_PWM_LIMIT, LIFTED_PWM_PROFILE,
                              FIELD_PIVOT_FORWARD_PWM, FIELD_PIVOT_REVERSE_PWM, FIELD_PIVOT_WINDOW_S)
 
 
 class MotionMock:
     def __init__(self, clock, *, bench=True, calibrated=True, pwm_capable=False, pwm_field=False,
-                 manual_pwm=False, experimental_field=False):
+                 manual_pwm=False, experimental_field=False, mission_field=False,
+                 turn=False):
         self.clock = clock
         self.bench = bench
         self.calibrated = calibrated
         self.pwm_capable = pwm_capable or pwm_field
         self.pwm_field = pwm_field
         self.experimental_field = experimental_field and pwm_field
-        self.manual_pwm = manual_pwm and pwm_field
+        self.mission_field = mission_field and pwm_field
+        self.manual_pwm = (manual_pwm or turn) and pwm_field
+        self.turn = turn and pwm_field
+        self.turn_until = None
         self.pwm_limit = FIELD_PWM_LIMIT if pwm_field else LIFTED_PWM_LIMIT
         self.field_until = None
+        self.armed_at = None
         self.pwm_owner = None
         self.pwm_armed = False
         self.pwm = (0, 0)
@@ -86,8 +91,10 @@ class MotionMock:
         self.pivot_until = None
         self.pivot_side = None
         self.pivot_finished = False
+        self.turn_until = None
         self.recovery = None
         self.field_until = None
+        self.armed_at = None
         self.pwm_owner = None
         self.targets = (0, 0)
         self.lease_until = self.heartbeat_until = 0
@@ -187,11 +194,12 @@ class MotionMock:
         if name == "HELLO" and not p:
             return None, {"boot_id": self._boot_id(), "arm_token": str(self.token), "profile": "PHASE5",
                           "bench": str(int(self.bench)), "cal": str(int(self.calibrated)),
-                          **({"ol": (EXPERIMENTAL_PWM_PROFILE if self.experimental_field else FIELD_PWM_PROFILE) if self.pwm_field else LIFTED_PWM_PROFILE,
+                          **({"ol": (MISSION_PWM_PROFILE if self.mission_field else EXPERIMENTAL_PWM_PROFILE if self.experimental_field else FIELD_PWM_PROFILE) if self.pwm_field else LIFTED_PWM_PROFILE,
                               "pwm_max": str(self.pwm_limit)}
                              if self.pwm_capable else {}),
                           **({"field": "1"} if self.pwm_field else {}),
-                          **({"manual_pwm": "1"} if self.manual_pwm else {})}
+                          **({"manual_pwm": "1"} if self.manual_pwm else {}),
+                          **({"turn_rev": "240"} if self.turn else {})}
         if name in ("STOP", "DISARM", "E_STOP") and not p:
             self._fail("E_STOP") if name == "E_STOP" else self._stop()
         elif name == "CLEAR_FAULT" and not p:
@@ -212,9 +220,10 @@ class MotionMock:
             if not pwm and not self.calibrated:
                 return "CALIBRATION_PENDING", None
             self.armed, self.heartbeat_until = True, now + .35
+            self.armed_at = now
             self.pwm_armed = pwm
             if pwm and self.pwm_field:
-                self.field_until = now + (60.0 if self.experimental_field else 10.0)
+                self.field_until = None if self.mission_field else now + (60.0 if self.experimental_field else 10.0)
             self._event("ARM_STATUS", {"armed": 1})
         elif name == "HEARTBEAT" and set(p) == {"motion_permit"} and p["motion_permit"] in ("0", "1"):
             if p["motion_permit"] == "0":
@@ -303,8 +312,10 @@ class MotionMock:
                 left, right, lease = (int(p[k]) for k in ("left_pwm", "right_pwm", "lease_ms"))
             except ValueError:
                 return "INVALID", None
-            if (not self.manual_pwm or not -180 <= left <= self.pwm_limit
-                    or not -180 <= right <= self.pwm_limit or not 0 < lease <= 200):
+            low, high = min(left, right), max(left, right)
+            turning = self.turn and low < 0 < high
+            if (not self.manual_pwm or low < (-240 if turning else -180) or high > self.pwm_limit
+                    or not 0 < lease <= (300 if turning else 200)):
                 return "INVALID", None
             if not self.armed:
                 return "NOT_ARMED", None
@@ -315,8 +326,15 @@ class MotionMock:
             if self.pwm_owner == "autonomous":
                 return "WRONG_MODE", None
             if self.pwm_owner is None:
-                self.field_until += 60.0 if self.experimental_field else 110.0
+                if self.mission_field:
+                    self.field_until = self.armed_at+120.0
+                else:
+                    self.field_until += 60.0 if self.experimental_field else 110.0
                 self.pwm_owner = "manual"
+            if low < -180 or lease > 200:
+                self.turn_until = self.turn_until or now + 15
+                if now + lease / 1000 > self.turn_until:
+                    return "DRIVE_REJECTED", None
             self.pwm, self.lease_until = (left, right), now + lease / 1000 if left or right else 0
         else:
             return "INVALID", None

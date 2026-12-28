@@ -5,7 +5,7 @@ namespace pbl6 {
 inline constexpr char firmwareVersion[] = "4.0.4-motor-encoder-bench";
 #else
 #if defined(PBL6_PWM_FIELD)
-inline constexpr char firmwareVersion[] = "6.2.1-drive-polarity";
+inline constexpr char firmwareVersion[] = "6.3.0-half-turn";
 #elif defined(PBL6_PWM_LIFTED)
 inline constexpr char firmwareVersion[] = "6.0.2-pwm-lifted";
 #else

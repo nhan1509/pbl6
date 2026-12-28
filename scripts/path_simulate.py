@@ -44,7 +44,7 @@ def render(image, vision, tracker, result):
                 cv2.line(canvas, previous, current, color, 1, cv2.LINE_AA)
             previous = current
 
-    if transform.ground is not None and transform.ground.forward_offset_m == .15:
+    if transform.ground is not None and transform.ground.calibration_valid:
         origin = (width // 2, height // 2)
         cv2.drawMarker(canvas, origin, (0, 255, 255), cv2.MARKER_CROSS, 14, 2)
         cv2.arrowedLine(canvas, origin, (min(width-1, origin[0]+45), origin[1]), (0, 255, 255), 1)

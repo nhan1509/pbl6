@@ -5,11 +5,19 @@ bool ServoDriver::initializeSafe() {
     pwm_.release(PwmOutput::Pan);
     pwm_.release(PwmOutput::Tilt);
     ready_ = io_.input(board::servo[0]);
-    ready_ &= io_.input(board::servo[1]);
+    const bool tiltSafe = io_.input(board::servo[1]);
+#ifdef PBL6_PAN_TILT_ONLY
+    ready_ = ready_ && tiltSafe;
+#else
+    (void)tiltSafe;
+#endif
     return ready_;
 }
 
 bool ServoDriver::setPulse(bool tilt, const ServoRange& range, uint32_t pulseUs, uint32_t hz) {
+#ifndef PBL6_PAN_TILT_ONLY
+    if (tilt) return false;
+#endif
     const auto output = tilt ? PwmOutput::Tilt : PwmOutput::Pan;
     const auto actuator = tilt ? Actuator::Tilt : Actuator::Pan;
     if (ready_ && permit_.allows(actuator) && range.valid() &&

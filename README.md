@@ -1,6 +1,6 @@
 # PBL6-v2
 
-[Điều khiển PTZ không tải trên S3](firmware/esp32s3/docs/PTZ_MANUAL.md) dùng `n8r2_ptz`, USB Native và `scripts/ptz_control.py`. Gõ `arm` rồi nhập `60 120`. Bánh xe vẫn khóa. Hai bài thử cũ bên dưới chỉ dùng cho phiên bản tương ứng.
+[Điều khiển Pan–Z không tải trên S3](firmware/esp32s3/docs/PTZ_MANUAL.md) dùng `n8r2_ptz`, USB Native và `scripts/ptz_control.py`. Gõ `arm` rồi thử từng lệnh `pan 90`, `z 72`. Bánh xe vẫn khóa. Hai bài thử cũ bên dưới chỉ dùng cho phiên bản tương ứng.
 
 [Phase 9.3.2 – Thử riêng Pan SG90](firmware/esp32s3/docs/PHASE9_3_2_PAN.md) dùng profile `n8r2_pan_bench` và console UART0. Không tự phát PWM khi khởi động.
 

@@ -54,7 +54,7 @@ cây S3 chưa chuyển quyền điều khiển phần cứng từ Uno.
 STATUS không tự xóa lỗi. STOP không xóa FAULT hay ESTOP. Lệnh sai trạng thái bị từ chối.
 Không có mốc Z hợp lệ sau khi khởi động lại. Mô hình bắt đầu ở 90°, 90°, 100 mm để kiểm thử homing.
 Mỗi trục tiến một độ hoặc một mm sau mỗi 5 ms ảo, đồng thời và độc lập. Đây là quy ước mô phỏng.
-Công tắc giả bật tại 0 và 200 mm. HostLink.flags cho phép kết hợp MIN=1, MAX=2, FAULT=4 và STALL=8.
+Công tắc giả bật tại 0 và 150 mm. HostLink.flags cho phép kết hợp MIN=1, MAX=2, FAULT=4 và STALL=8.
 Công tắc bật sai vị trí hoặc cả hai cùng bật gây lỗi. Không suy ra an toàn cơ khí từ các giá trị này.
 
 ## Phiên chụp

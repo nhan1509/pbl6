@@ -65,6 +65,16 @@ class SerialServiceTests(unittest.TestCase):
         self.clock.now = when
         self.service.step(when)
 
+    def test_mission_profile_matches_only_explicit_selection(self):
+        for peer_mission, requested in ((True,True),(True,False),(False,True),(False,False)):
+            self.clock.now = 0
+            self.peer = MotionMock(self.clock,pwm_field=True,experimental_field=True,mission_field=peer_mission)
+            self.service = SerialService(self.peer,self.permit,SerialMode.PWM_FIELD,
+                                         experimental_field=not requested,mission_field=requested)
+            self.step(0)
+            self.assertEqual(self.service.pwm_capable,peer_mission==requested)
+            self.assertEqual(self.service.arm('FIELD'),peer_mission==requested)
+
     def arm(self):
         self.step(0)
         self.assertEqual(self.service.state, SerialState.LOCKED)
@@ -131,6 +141,7 @@ class SerialServiceTests(unittest.TestCase):
         self.step(.10)
         self.assertEqual(self.peer.pwm, (0, 0))
         self.assertFalse(self.service.publish_pwm(2, .11, (140, 150), .11))
+        self.assertEqual(self.service.last_motion_rejection, 'line_lost')
         self.assertFalse(self.peer.armed)
         self.assertFalse(any(frame.name == "SET_WHEEL_SPEED" for frame in self.peer.commands))
 
@@ -139,9 +150,19 @@ class SerialServiceTests(unittest.TestCase):
         self.service = self.new_service(SerialMode.PWM_LIFTED)
         self.arm()
         self.assertFalse(self.service.publish_pwm(1, .04, (201, 0), .04))
+        self.assertEqual(self.service.last_motion_rejection, 'invalid_pwm_duty')
         self.step(.05)
         self.assertFalse(self.peer.armed)
         self.assertEqual(self.peer.pwm, (0, 0))
+
+    def test_pwm_expired_frame_reports_precise_rejection_and_stops(self):
+        self.peer = MotionMock(self.clock, pwm_capable=True)
+        self.service = self.new_service(SerialMode.PWM_LIFTED)
+        self.arm()
+        self.assertFalse(self.service.publish_pwm(1, .01, (190,190), .20))
+        self.assertEqual(self.service.last_motion_rejection,'stale_pwm_frame')
+        self.step(.21)
+        self.assertFalse(self.peer.armed)
 
     def test_field_degraded_pwm_uses_remaining_short_lease_and_recovers_promptly(self):
         self.peer = MotionMock(self.clock, bench=False, calibrated=False, pwm_field=True)

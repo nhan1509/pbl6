@@ -12,7 +12,7 @@ class PTZError(RuntimeError):
 
 
 def validate(pan, tilt, z):
-    for value, maximum in zip((pan, tilt, z), (180, 180, 200)):
+    for value, maximum in zip((pan, tilt, z), (180, 180, 150)):
         if type(value) is not int or not 0 <= value <= maximum:
             raise ValueError("Invalid simulation target")
 

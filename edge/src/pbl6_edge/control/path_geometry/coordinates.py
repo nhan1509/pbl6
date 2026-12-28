@@ -51,14 +51,19 @@ class CoordinateTransform:
         self.inverse = np.linalg.inv(self.forward)
 
     @staticmethod
-    def usb_ground(resolution, meters_per_pixel_x, meters_per_pixel_y):
-        """Measured perpendicular camera plane; axle is (0,-0.15) in camera coordinates."""
+    def usb_ground(resolution, meters_per_pixel_x, meters_per_pixel_y, *,
+                   camera_height_m=.20, forward_offset_m=-USB_WHEEL_AXLE_POSITION[1],
+                   perspective_per_px=0.):
+        """Center-relative USB plane. Scale denominator is 1 + k * (cy - y)."""
         sx, sy = meters_per_pixel_x, meters_per_pixel_y
         if not all(isfinite(v) and v > 0 for v in (sx, sy)):
             raise ValueError("USB plane scales must be positive measured values")
         cx, cy = resolution[0] / 2, resolution[1] / 2
-        return GroundCalibration(tuple(resolution), True, .20, 0., 0., -USB_WHEEL_AXLE_POSITION[1], 0., 0.,
-                                 ((sx, 0., -cx*sx), (0., -sy, cy*sy), (0., 0., 1.)))
+        if not isfinite(perspective_per_px) or abs(perspective_per_px) * cy >= 1:
+            raise ValueError("Invalid USB perspective denominator in frame")
+        return GroundCalibration(tuple(resolution), True, camera_height_m, 0., 0., forward_offset_m, 0., 0.,
+                                 ((sx, 0., -cx*sx), (0., -sy, cy*sy),
+                                  (0., -perspective_per_px, 1. + cy*perspective_per_px)))
 
     def to_camera(self, x, y):
         if self.forward is None:

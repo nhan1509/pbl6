@@ -48,6 +48,7 @@ inline constexpr auto fieldDriveConfig = makeFieldDriveConfig();
 constexpr DriveConfig makeExperimentalDriveConfig() {
     auto config = fieldDriveConfig;
     config.armWindowUs = 10000000;
+    config.turnReverseDuty = 240;
     return config;
 }
 inline constexpr auto experimentalDriveConfig = makeExperimentalDriveConfig();

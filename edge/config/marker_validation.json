@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "line_width_m": 0.030,
+  "bar_width_m": 0.080,
+  "bar_depth_m": 0.030,
+  "bar_gap_m": 0.035,
+  "camera_forward_m": 0.150,
+  "width_tolerance_m": 0.022,
+  "depth_tolerance_m": 0.015,
+  "spacing_tolerance_m": 0.018,
+  "dedup_distance_m": 0.022,
+  "max_frame_distance_m": 0.025,
+  "min_confirm_frames": 2,
+  "max_encoder_age_ms": 250,
+  "approach_mps": 0.08,
+  "startup_pwm": 200,
+  "startup_s": 0.20,
+  "stop_tolerance_m": 0.025
+}

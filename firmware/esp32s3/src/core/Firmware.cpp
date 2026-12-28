@@ -101,7 +101,11 @@ bool enqueueHead(std::string_view line) {
     return true;
 }
 head::PTZController cameraHead(head::installed, outputs, servo, stepper);
+#ifdef PBL6_MISSION_PTZ
+head::PTZCommandHandler headCommands(cameraHead, enqueueHead, [] { return !permit.allows(Actuator::Drive); });
+#else
 head::PTZCommandHandler headCommands(cameraHead, enqueueHead);
+#endif
 head::LineRouter router;
 head::LimitDiagnostics limitDisplay(lower, upper);
 bool observeLimits = false;
@@ -189,7 +193,12 @@ link::MotionLink& motionLink() {
 #else
     constexpr bool experimental = false;
 #endif
-    static link::MotionLink link(driveController, writeFrame, bench, esp_random(), pwmEnabled, pwmField, experimental);
+#if defined(PBL6_MISSION)
+    constexpr bool mission = true;
+#else
+    constexpr bool mission = false;
+#endif
+    static link::MotionLink link(driveController, writeFrame, bench, esp_random(), pwmEnabled, pwmField, experimental, mission);
     return link;
 }
 
@@ -223,10 +232,13 @@ void initializeFirmware() {
                     result.servoInput && result.stepperLow && watchdogReady;
     const bool inputs = (cfg.valid() || cfg.manualValid()) &&
         io.switchInput(board::limits[0], cfg.lower.pull == head::Pull::Up) &&
-        io.switchInput(board::limits[1], cfg.upper.pull == head::Pull::Up);
-    cameraHead.begin(inputs && result.limitInput && result.motionLocked && result.motorLow &&
+        io.switchInput(board::limits[1], cfg.upper.pull == head::Pull::Up) && result.limitInput;
+    cameraHead.begin(inputs && result.motionLocked && result.motorLow &&
                      result.stepperLow && result.servoInput && usbReady && watchdogReady);
     motionLink().onEmergency([] { headCommands.emergency(); });
+#ifdef PBL6_MISSION_PTZ
+    motionLink().onArmGuard([] { return cameraHead.driveAllowed(); });
+#endif
 #endif
     driveController.begin(usbReady && watchdogReady && result.motionLocked && result.motorLow && result.servoInput &&
                           result.stepperLow && result.sonarTriggerLow && result.encodersInitialized &&

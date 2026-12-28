@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBL6 · Kiểm tra lá cà chua</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f0;color:#163f31;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid #dfe6dc}
+main,nav{width:min(1120px,93%);margin:auto}
+nav,.line,button,.links{display:flex;align-items:center;gap:12px}
+nav{height:72px;font-size:18px;font-weight:700}
+nav span{font-weight:500;font-size:14px;margin-left:auto}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav svg{width:39px;height:39px;padding:6px;background:#165c41;color:#deff98;border-radius:13px}
+h1{font-size:clamp(25px,3vw,36px);letter-spacing:-1px;line-height:1.2;margin:32px 0 8px}
+p,small{color:#5f7167;margin:0}small{font-size:13px}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin:24px 0}
+section{background:white;border:1px solid #dfe6dc;border-radius:20px;padding:20px;min-width:0}
+h2{font-size:18px;margin:0}.line{justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+#status{background:#f6efdf;color:#885215;padding:4px 11px;border-radius:20px;font-size:13px}
+#status.ok{background:#e3f5e7;color:#12643e}
+#picker,#modelPicker{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-weight:600}
+#modelPicker select{margin-left:7px}
+select{flex:1;min-width:0;font:inherit;color:inherit;border:1px solid #b9cdbf;background:#f5faf6;border-radius:10px;padding:10px}
+#classification{display:grid;gap:7px;background:#eaf4df;border:1px solid #d5e5c9;padding:16px 20px;border-radius:16px;margin-top:20px;grid-template-columns:minmax(220px,1fr) 1.4fr;align-items:center;column-gap:24px}
+#classification label{font-weight:650;display:grid;gap:6px}
+#disease{background:white;width:100%}
+#location{overflow-wrap:anywhere;font-size:14px}
+#compare{padding:12px;margin:10px 0;border-radius:10px;background:#edf5e5;white-space:pre-line;overflow-wrap:anywhere}
+#compare.review{background:#fff1da;color:#854909}
+@media(max-width:680px){#classification{grid-template-columns:1fr}}
+.view{aspect-ratio:4/3;position:relative;display:grid;place-items:center;background:#102d26;border-radius:13px;overflow:hidden;color:#d3e5dc;text-align:center}
+.view:after{content:"";position:absolute;inset:9%;background:linear-gradient(#dbffad,#dbffad) left top,linear-gradient(#dbffad,#dbffad) left bottom,linear-gradient(#dbffad,#dbffad) right top,linear-gradient(#dbffad,#dbffad) right bottom;background-repeat:no-repeat;background-size:25px 3px;pointer-events:none}
+.view:before{content:"";position:absolute;inset:9%;border-inline:3px solid #dbffad;clip-path:polygon(0 0,100% 0,100% 25px,0 25px,0 calc(100% - 25px),100% calc(100% - 25px),100% 100%,0 100%);z-index:1}
+#preview{width:100%;height:100%;object-fit:contain;position:absolute}
+#hint{max-width:75%;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+#detect{margin-top:16px;width:100%;justify-content:center;border-radius:12px;background:#146342;color:white;font-weight:650;padding:15px;font-size:17px}
+#detect:hover{background:#084a32}#detect:disabled{background:#71877e;cursor:default}
+#empty{display:grid;text-align:center;justify-items:center;gap:8px;margin:24% auto 15%;max-width:285px}
+#empty svg{width:74px;height:74px;background:#edf5e5;color:#417c50;border-radius:50%;padding:17px;margin-bottom:7px}
+[hidden]{display:none!important}
+#marked{width:100%;border-radius:11px;max-height:300px;object-fit:contain;background:#102d26}
+#labels{max-height:175px;overflow:auto}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #e8eee6}
+.row strong{color:#12633e;background:#eaf6e6;padding:3px 8px;border-radius:8px}
+.links{flex-wrap:wrap;margin-top:14px}a{font-weight:600;color:#146342;font-size:14px;text-underline-offset:4px}
+#message{color:#a04324;margin-top:8px}#message:empty{display:none}
+#history{display:flex;gap:12px;overflow:auto;padding-bottom:6px}
+#history button{flex:none;text-align:left;border:1px solid #dde5da;border-radius:12px;padding:9px}
+#history button:hover,#history [aria-pressed=true]{border-color:#328355;background:#f2f9ee}
+#history img{width:68px;height:58px;object-fit:cover;border-radius:7px}
+footer{color:#63756b;font-size:13px;padding:18px 0 32px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}section{padding:14px}#empty{margin:24px auto}nav{height:60px;font-size:16px}nav span{font-size:12px}h1{margin-top:22px}}
+.actions,#editor{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.actions button,#editor button,#more{padding:8px 12px;border-radius:9px;background:#edf5e5;font-weight:600}
+#remove{color:#9b3020;background:#fff0ec}
+#saveEdit{color:white;background:#146342}
+#editor select{flex-basis:100%}
+#feedback{margin-top:8px;overflow-wrap:anywhere}
+#feedback.error{color:#a04324}
+button:disabled{opacity:.6;cursor:default}
+</style>
+<header><nav><svg viewBox="0 0 24 24"><path d="M5 18C-1 5 14 6 21 2c0 17-9 21-16 16Zm-2 4L15 10m-6 6v-5m3 2h4"/></svg>PBL6 <span id="source">Đang kết nối…</span></nav></header>
+<main>
+<h1>Nhận diện bệnh lá cà chua</h1>
+<p id="guide">Đặt lá vào giữa khung hình, giữ yên rồi nhấn Nhận diện để chụp và lưu kết quả.</p>
+<div id="classification" hidden>
+<label>Nhãn đầu vào<select id="disease" required><option value="">Chọn 1 trong 10 loại lá…</option></select></label>
+<div><strong>Thư mục lưu trên laptop</strong><p id="location"></p></div>
+</div>
+<div class="grid">
+<section>
+<div class="line"><h2 id="camera">Webcam USB</h2><span id="status" role="status">Đang kết nối</span></div>
+<label id="picker" hidden>Camera<select id="device"></select></label>
+<label id="modelPicker">Model AI<select id="model"></select></label>
+<div class="view"><span id="hint">Đang lấy hình ảnh…</span><img id="preview" alt="Hình ảnh xem trước" hidden></div>
+<button id="detect" disabled><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg><span id="action">Nhận diện</span></button>
+<p id="message" role="alert"></p>
+</section>
+<section>
+<div class="line"><h2>Kết quả phân tích</h2><small>YOLO26n · INT8</small></div>
+<div id="empty"><svg viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M7 16C4 8 12 9 17 6c0 10-5 13-10 10Zm-1 2 7-7"/></svg><b>Chưa có kết quả</b><p>Ảnh chụp, tên bệnh và độ tin cậy sẽ xuất hiện ở đây.</p></div>
+<div id="result" hidden aria-live="polite">
+<a id="full" target="_blank"><img id="marked" alt="Ảnh đã đánh số các vùng nhận diện"></a>
+<small id="meta"></small>
+<div id="compare" hidden></div>
+<div id="labels"></div>
+<div class="links"><a id="original" download>Ảnh gốc</a><a id="annotated" download>Ảnh kết quả</a><a id="json" download>Dữ liệu JSON</a></div>
+<div class="actions" id="actions" hidden>
+<button id="edit">Sửa nhãn</button><button id="remove">Xóa ảnh</button>
+</div>
+<div id="editor" hidden>
+<label for="newLabel">Nhãn đầu vào của ảnh đang xem</label>
+<select id="newLabel"></select>
+<button id="saveEdit">Lưu nhãn</button><button id="cancelEdit">Hủy</button>
+</div>
+</div>
+<p id="feedback" role="status"></p>
+</section>
+</div>
+<section><div class="line"><h2>Lịch sử nhận diện</h2><button id="more" hidden>Xem tất cả</button></div><div id="history">Chưa có ảnh đã lưu.</div></section>
+<footer id="note">Kết quả được lưu trên máy chạy AI. Độ tin cậy là điểm dự đoán của mô hình.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const translations = {
+ Bacterial_spot:'Bacterial Spot', Early_blight:'Early Blight', Late_blight:'Late Blight',
+ Leaf_Mold:'Leaf Mold', Septoria_leaf_spot:'Septoria Leaf Spot',
+ 'Spider_mites Two-spotted_spider_mite':'Two-Spotted Spider Mite', Target_Spot:'Target Spot',
+ Tomato_Yellow_Leaf_Curl_Virus:'Tomato Yellow Leaf Curl Virus', Tomato__healthy:'Healthy',
+ Tomato_mosaic_virus:'Tomato Mosaic Virus'
+};
+const label = d => d ? translations[d.nhan] || d.nhan : 'Chưa xác định';
+const time = r => new Date(r.time).toLocaleString('vi-VN');
+const path = r => '/files/'+r.id+'/';
+let online=false, busy=false, sample=false, records=[], selected;
+let generation=0, timer, pending;
+let laptop=false;
+let all=false, managing=false, keys=[];
+function controls(){
+ for(const id of ['edit','remove','saveEdit','cancelEdit','newLabel','more']) $(id).disabled=busy;
+ $('history').inert=busy;
+ $('device').disabled=busy;
+ $('model').disabled=busy;
+ $('disease').disabled=busy;
+ $('detect').disabled = !online || busy || !$('model').value || (laptop && !$('disease').value);
+ $('action').textContent = busy && !managing ? 'Đang phân tích và lưu…' : 'Nhận diện';
+}
+async function request(url, options){
+ const response=await fetch(url,options);
+ if(!response.ok){
+   const info=await response.json().catch(()=>({}));
+   throw Error(info.error || 'Không thể hoàn thành yêu cầu.');
+ }
+ return response;
+}
+async function preview(){
+ const current=generation;
+ const controller=new AbortController();
+ pending=controller;
+ const timeout=setTimeout(()=>controller.abort(),9000);
+ try{
+   const blob=await (await request('/preview',{signal:pending.signal,headers:{'X-Camera':$('device').value}})).blob();
+   if(current!==generation) return;
+   const img=$('preview'), old=img.src;
+   img.src=URL.createObjectURL(blob);
+   if(old) URL.revokeObjectURL(old);
+   online=true;
+   $('hint').textContent='';
+ }catch(e){
+   if(current!==generation) return;
+   online=false;
+   $('hint').textContent=e.message+' Tự động thử lại…';
+ }finally{clearTimeout(timeout)}
+ $('preview').hidden=!online;
+ $('status').className=online?'ok':'';
+ $('status').textContent=online?(sample?'Ảnh thử':'● Trực tiếp'):'Mất kết nối';
+ controls();
+ timer=setTimeout(preview,online? (sample?3000:160):1800);
+}
+function switchCamera(){
+ generation++;
+ clearTimeout(timer);
+ pending?.abort();
+ online=false;
+ $('preview').hidden=true;
+ $('source').textContent=$('device').selectedOptions[0].text;
+ $('status').textContent='Đang kết nối';
+ $('status').className='';
+ $('hint').textContent='Đang lấy hình ảnh…';
+ $('message').textContent='';
+ controls();
+ preview();
+}
+$('device').onchange=()=>{
+ try{localStorage.setItem('leaf-camera',$('device').value)}catch{}
+ switchCamera();
+};
+function show(r){
+ $('feedback').textContent='';
+ $('editor').hidden=true;
+ $('actions').hidden=!keys.length;
+ $('remove').textContent=r.id===records[0].id?'Xóa ảnh mới nhất':'Xóa ảnh đang xem';
+ selected=r.id;
+ $('empty').hidden=true;
+ $('result').hidden=false;
+ $('marked').src=$('full').href=$('annotated').href=path(r)+'result.jpg';
+ $('original').href=path(r)+'original.jpg';
+ $('json').href=path(r)+'result.json';
+ $('meta').textContent=(r.folder?'Đã lưu trên laptop · ':'Đã lưu · ')+r.source+' · '+time(r)+' · '+r.model+' · '+r.ms+' ms';
+ $('compare').hidden=!r.input_label;
+ if(r.input_label){
+   const top=r.detections[0];
+   const match=top?.nhan===r.input_label;
+   $('compare').className=match?'':'review';
+   $('compare').textContent='Đầu vào · '+label({nhan:r.input_label})+'\nAI · '+label(top)+
+     (top?(match?' — Trùng nhãn':' — Khác nhãn'):'')+(r.folder?'\n'+r.folder+'/'+r.id+'.jpg':'');
+ }
+ $('labels').replaceChildren();
+ if(!r.detections.length) $('labels').textContent='Chưa xác định được tình trạng lá. Hãy thử chụp gần hơn với đủ ánh sáng.';
+ r.detections.forEach((d,i)=>{
+   const row=document.createElement('div'), score=document.createElement('strong');
+   row.className='row';
+   score.textContent=(100*d.tin_cay).toFixed(1)+'%';
+   row.append((i+1)+'. '+label(d),score);
+   row.title=label(d);
+   $('labels').append(row);
+ });
+ $('labels').scrollTop=0;
+ for(const btn of $('history').children) btn.setAttribute('aria-pressed',btn.dataset.id===selected);
+}
+function historyList(focus){
+ $('more').hidden=all || records.length<30;
+ if(!records.length){
+   $('history').textContent='Chưa có ảnh đã lưu.';
+   $('result').hidden=true; $('empty').hidden=false; selected=null;
+   return;
+ }
+ $('history').replaceChildren();
+ for(const r of records){
+   const btn=document.createElement('button'), img=new Image(), title=document.createElement('div'), stamp=document.createElement('small');
+   img.src=path(r)+'result.jpg'; img.alt=''; img.loading='lazy';
+   stamp.append(time(r)+' · '+r.source,document.createElement('br'),r.model);
+   if(r.input_label) title.append('Đầu vào · '+label({nhan:r.input_label}),document.createElement('br'));
+   title.append('AI · '+label(r.detections[0]),document.createElement('br'),stamp);
+   btn.append(img,title);
+   btn.dataset.id=r.id;
+   btn.onclick=()=>show(r);
+   $('history').append(btn);
+ }
+ if(!focus) $('history').scrollLeft=0;
+ show(records.find(r=>r.id===focus)||records[0]);
+}
+function feedback(text,error=false){
+ $('feedback').className=error?'error':'';
+ $('feedback').textContent=text;
+}
+$('edit').onclick=()=>{
+ const record=records.find(r=>r.id===selected);
+ const index=keys.indexOf(record.input_label);
+ $('newLabel').value=index<0?'':String(index);
+ $('actions').hidden=true;
+ $('editor').hidden=false;
+ feedback('');
+ $('newLabel').focus();
+};
+$('cancelEdit').onclick=()=>{ $('editor').hidden=true; $('actions').hidden=false; };
+async function manage(action){
+ if(busy) return;
+ const id=selected;
+ const record=records.find(r=>r.id===id);
+ if(action==='relabel' && !$('newLabel').value) return feedback('Hãy chọn nhãn đầu vào.',true);
+ const place=laptop?'laptop':'Pi';
+ if(action==='delete' && !confirm('Chuyển ảnh và dữ liệu trên '+place+' vào thùng rác?\n'+time(record)+' · '+record.model+'\n'+id+'\nBản trên '+(laptop?'Pi':'laptop')+' vẫn được giữ.')) return;
+ managing=busy=true; controls();
+ try{
+   if(action==='all'){
+     records=(await (await request('/history?all')).json()).records;
+     all=true; historyList(id); return;
+   }
+   const headers={'X-Leaf':'1','X-Label':$('newLabel').value};
+   const result=await (await request('/'+action+'/'+id,{method:'POST',headers})).json();
+   if(action==='delete'){
+     records=records.filter(r=>r.id!==id);
+     historyList();
+     try{
+       records=(await (await request(all?'/history?all':'/history')).json()).records;
+       historyList();
+       feedback('Đã chuyển ảnh vào thùng rác trên '+place+'.');
+     }catch{feedback('Đã xóa ảnh. Tải lại trang để cập nhật lịch sử.')}
+   }else{
+     records=records.map(r=>r.id===id?result:r);
+     historyList(id);
+     feedback('Đã lưu nhãn '+label({nhan:result.input_label})+' trên '+place+'.');
+   }
+ }catch(e){feedback(e.message,true)}
+ finally{managing=busy=false;controls()}
+}
+$('more').onclick=()=>manage('all');
+$('saveEdit').onclick=()=>manage('relabel');
+$('remove').onclick=()=>manage('delete');
+$('detect').onclick=async()=>{
+ busy=true; controls(); $('message').textContent='';
+ try{
+   const headers={'X-Leaf':'1','X-Camera':$('device').value,'X-Model':$('model').value};
+   if(laptop) headers['X-Label']=$('disease').value;
+   const r=await (await request('/detect',{method:'POST',headers})).json();
+   records.unshift(r);
+   if(!all) records=records.slice(0,30);
+   historyList();
+ }catch(e){$('message').textContent=e.message}
+ finally{busy=false; controls()}
+};
+async function init(){
+ try{
+   const info=await (await request('/history')).json();
+   keys=info.labels||[];
+   $('newLabel').replaceChildren(new Option('Chọn nhãn…',''),...keys.map((key,i)=>new Option(label({nhan:key}),String(i))));
+   const models=info.models;
+   $('model').replaceChildren(...models.map(name=>new Option(name.replace(/\.onnx$/,''),name)));
+   try{
+     const last=localStorage.getItem('leaf-model');
+     if(models.includes(last)) $('model').value=last;
+   }catch{}
+   $('model').onchange=()=>{
+     try{localStorage.setItem('leaf-model',$('model').value)}catch{}
+     controls();
+   };
+   laptop=!!info.destination;
+   if(laptop){
+     $('guide').textContent='Chọn nhãn của mẫu lá, căn lá vào khung rồi nhấn Nhận diện. Ảnh sẽ vào thư mục bạn chọn dù AI dự đoán khác.';
+     $('classification').hidden=false;
+     $('note').textContent='Ảnh kết quả và tệp JSON lưu trên laptop. Ảnh gốc lưu trên Raspberry Pi. Đổi nhãn khi chuyển sang nhóm lá khác.';
+     $('original').textContent='Ảnh gốc trên Pi';
+     $('disease').replaceChildren(new Option('Chọn 1 trong 10 loại lá…',''));
+     info.folders.forEach((name,i)=>{
+       const key=name==='Tomato_healthy'?'Tomato__healthy':name;
+       $('disease').add(new Option((i+1)+'. '+label({nhan:key}),String(i)));
+     });
+     $('disease').onchange=()=>{
+       $('location').textContent=info.destination+'\\'+(info.folders[$('disease').value]||'');
+       controls();
+     };
+     $('disease').onchange();
+   }
+   sample=info.source==='Ảnh thử';
+   const choices=info.cameras || {jieli:info.source};
+   $('device').replaceChildren(...Object.entries(choices).map(([key,name])=>new Option(name,key)));
+   $('picker').hidden=sample || Object.keys(choices).length<2;
+   try{
+     const last=localStorage.getItem('leaf-camera');
+     if(Object.hasOwn(choices,last)) $('device').value=last;
+   }catch{}
+   if(sample) $('camera').textContent='Chế độ thử nghiệm';
+   records=info.records;
+   historyList();
+   switchCamera();
+ }catch(e){$('source').textContent='Đang thử kết nối lại…'; setTimeout(init,2000)}
+}
+init();
+</script>
+</html>

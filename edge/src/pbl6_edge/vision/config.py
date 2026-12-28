@@ -8,6 +8,7 @@ from typing import Optional
 
 
 RESOLUTIONS = {"320x240": (320, 240), "640x480": (640, 480)}
+PORTRAIT_SIZE = (240, 320)
 THRESHOLD_MODES = ("fixed", "otsu", "adaptive")
 
 
@@ -84,7 +85,7 @@ class Calibration:
     def __post_init__(self):
         if (not isinstance(self.mount_id, str) or not self.mount_id.strip()
                 or type(self.geometry_verified) is not bool
-                or self.resolution not in RESOLUTIONS.values()):
+                or self.resolution not in (*RESOLUTIONS.values(), PORTRAIT_SIZE)):
             raise ValueError("Invalid calibration identity or resolution")
         if not (0 <= self.reference_center_fraction <= 1 and 0 < self.evaluation_row_fraction < 1
                 and isfinite(self.line_width_mm) and self.line_width_mm > 0

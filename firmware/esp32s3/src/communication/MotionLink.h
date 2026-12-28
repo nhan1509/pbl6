@@ -8,7 +8,6 @@
 namespace pbl6::link {
 inline constexpr uint32_t heartbeatLimitUs = 350000;
 inline constexpr uint32_t maxLeaseMs = 300;
-inline constexpr uint32_t maxManualPwmLeaseMs = 200;
 inline constexpr uint32_t fieldRunLimitUs = 10000000;
 inline constexpr uint32_t experimentalFieldRunLimitUs = 60000000;
 inline constexpr uint32_t manualRunLimitUs = 120000000;
@@ -17,18 +16,20 @@ class MotionLink {
 public:
     using Writer = void (*)(std::string_view);
     MotionLink(drive::DriveController& drive, Writer writer, bool localBench, uint32_t bootId,
-               bool localPwm = false, bool localField = false, bool experimental = false)
+               bool localPwm = false, bool localField = false, bool experimental = false, bool mission = false)
         : drive_(drive), recovery_(drive), writer_(writer), localBench_(localBench), localPwm_(localPwm),
-          localField_(localField), experimental_(experimental), bootId_(bootId) {}
+          localField_(localField), experimental_(experimental), mission_(mission), bootId_(bootId) {}
     void connect();
     void disconnect();
     bool feed(char byte, uint32_t now);
     void tick(uint32_t now);
     bool armed() const { return armed_; }
     void onEmergency(void (*callback)()) { emergency_ = callback; }
+    void onArmGuard(bool (*callback)()) { armGuard_ = callback; }
 
 private:
     void (*emergency_)() = nullptr;
+    bool (*armGuard_)() = nullptr;
     void dispatch(std::string_view line, uint32_t now);
     void emit(std::string_view session, uint32_t id, const char* kind, std::string_view name,
               std::string_view payload);
@@ -54,6 +55,7 @@ private:
     const bool localPwm_;
     const bool localField_;
     const bool experimental_;
+    const bool mission_;
     uint32_t fieldLimitUs() const { return experimental_ ? experimentalFieldRunLimitUs : fieldRunLimitUs; }
     const uint32_t bootId_;
     serial_v1::FrameReader reader_;

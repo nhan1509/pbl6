@@ -10,17 +10,74 @@ from pbl6_edge.ptz.manual import command, parse
 class ManualTests(unittest.TestCase):
     def test_syntax(self):
         for line, kind, payload in [
-            ("60 120", "PAIR", {"pan": 60, "tilt": 120}),
-            ("z -12960", "STEPS", {"steps": -12960}),
-            ("cycle 25920", "CYCLE", {"steps": 25920}),
+            ("pan 60", "PAN", {"pan": 60}),
+            ("full 2048", "STEPS", {"steps": 4096}),
+            ("full -1024", "STEPS", {"steps": -2048}),
+            ("z -10800", "STEPS", {"steps": -10800}),
+            ("cycle 21600", "CYCLE", {"steps": 21600}),
             ("rel -2.5", "Z", {"delta_mm": -2.5}),
-            ("preset 60 120 50", "PRESET", {"pan": 60, "tilt": 120, "z_mm": 50}),
+            ("preset 60 50", "PRESET", {"pan": 60, "tilt": 90, "z_mm": 50}),
             ("!", "ESTOP", {}),
         ]:
             self.assertEqual(command(*parse(line)), ("PTZ_" + kind, payload))
-        for bad in ("z 0", "z 12961", "cycle -25921", "60 181", "mm -1", "preset 0 0 181"):
+        for bad in ("full 5401", "full 0", "full -5401", "tilt 90", "60 120", "preset 60 120 50", "preset 60 151", "z 0", "z 10801", "cycle -21601", "60 181", "mm -1", "mm 151", "rel -151", "preset 0 0 151"):
             with self.assertRaises(ValueError):
                 parse(bad)
+
+    @patch("builtins.print")
+    def test_step_timing(self, log):
+        channel = PTZChannel()
+        client = Console(channel)
+        client.enabled = client.ready = True
+        key = client.send(*parse("full 360"), 0)
+        self.assertEqual(json.loads(channel.take(0))["payload"], {"steps": 720})
+        for status, now in (("ACCEPTED", .1), ("EXECUTED", 1.4546875)):
+            reply = dict(v=1, minor=1, unloaded=1, command_id=key, status=status, high=1,
+                         verified_physical=False, ptz_state="UNHOMED", error="NONE",
+                         armed=1, reversals=0, stable=1, z_min=0, z_max=0, steps=720, dir=0,
+                         pan_commanded=None, z_estimated_mm=None)
+            for byte in json.dumps(reply).encode()+b"\n":
+                channel.vehicle(byte)
+            client.pump(now)
+        self.assertIn("10.00 RPM", log.call_args.args[0])
+        self.assertIsNone(client.z_run)
+
+    @patch("builtins.print")
+    def test_min_stuck_after_accepted_jog(self, log):
+        channel = PTZChannel()
+        client = Console(channel)
+        client.enabled = client.ready = True
+        key = client.send(*parse("full 720"), 0)
+        self.assertEqual(json.loads(channel.take(0))["payload"], {"steps": 1440})
+        for status, now in (("ACCEPTED", .01), ("FAILED", .45)):
+            reply = dict(v=1, minor=1, unloaded=1, command_id=key, status=status, high=1,
+                         verified_physical=False, ptz_state="FAULT", error="STUCK_OR_OPEN",
+                         armed=0, reversals=0, stable=1, z_min=1, z_max=0, steps=256, dir=0,
+                         pan_commanded=None, z_estimated_mm=None)
+            for byte in json.dumps(reply).encode()+b"\n":
+                channel.vehicle(byte)
+            client.pump(now)
+        self.assertFalse(client.permits_motion())
+        self.assertIsNone(client.z_run)
+        self.assertTrue(any("MIN chưa nhả" in call.args[0] for call in log.call_args_list))
+
+    @patch("builtins.print")
+    def test_home_diagnostics(self, log):
+        channel = PTZChannel()
+        client = Console(channel)
+        client.enabled = client.ready = True
+        key = client.send("home", (), 0)
+        channel.take(0)
+        for status, now in (("ACCEPTED", .1), ("EXECUTED", 2.6)):
+            reply = dict(v=1, minor=1, unloaded=1, command_id=key, status=status, high=1,
+                         verified_physical=False, ptz_state="READY", error="NONE", home="HOMED",
+                         armed=1, reversals=0, stable=1, z_min=1, z_max=0, steps=0, dir=0,
+                         pan_commanded=None, z_estimated_mm=0)
+            for byte in json.dumps(reply).encode()+b"\n":
+                channel.vehicle(byte)
+            client.pump(now)
+        self.assertIn("HOME=HOMED t=2.5s", log.call_args.args[0])
+        self.assertIsNone(client.home_started)
 
     @patch("builtins.print")
     def test_session(self, _):
@@ -43,14 +100,14 @@ class ManualTests(unittest.TestCase):
         reply("PTZ_1", "REJECTED", 42, 0, .01, "DUPLICATE_OR_STALE")
         self.assertEqual(json.loads(channel.take(.01))["sequence"], 43)
         reply("PTZ_43", "EXECUTED", 43, 0, .02)
-        client.send("pair", (60, 120), .03)
+        client.send("pan", (60,), .03)
         self.assertIsNone(channel.take(.03))
         client.send("arm", (), .04)
         self.assertIn(b"ARM_UNLOADED", channel.take(.04, allow_motion=client.permits_motion()))
         reply("PTZ_44", "EXECUTED", 44, 1, .05)
         self.assertFalse(service.arm("LIFTED"))
-        client.send("pair", (60, 120), .06)
-        self.assertIn(b"PTZ_PAIR", channel.take(.06))
+        client.send("pan", (60,), .06)
+        self.assertIn(b"PTZ_PAN", channel.take(.06))
         reply("PTZ_45", "ACCEPTED", 45, 1, .08)
         client.pump(.35)
         self.assertIn(b"PTZ_STATUS", channel.take(.35))

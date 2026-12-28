@@ -68,25 +68,30 @@ public:
     double mm(int value) const { return value / cfg_.stepsPerMm; }
     int backoff() const { return steps(cfg_.backoffMm); }
     void restartRamp(uint32_t now) { last_ = now; count_ = 0; }
-    // Return -1 on failure, 0 while waiting and 1 after one committed half-step.
+    // Return half-step units committed (0, 1 or 2), or -1 on output failure.
     int advance(uint32_t now, int direction, uint32_t speed, uint32_t remaining) {
-        const double ramp = std::sqrt(2.0 * cfg_.acceleration * std::min(count_ + 1, remaining));
-        const auto interval = uint32_t(std::ceil(1e6 / std::min<double>(speed, ramp)));
-        if (now - last_ < std::max(cfg_.minStepUs, interval)) return 0;
-        const unsigned next = (phase_ + ((direction > 0) != cfg_.reversed ? 1 : 7)) % 8;
+        if (!remaining) return 0;
+        // Odd phases energize two coils. A single half-step aligns the sequence
+        // or completes an odd distance without passing the target.
+        const unsigned stride = (phase_ & 1U) && remaining >= 2 ? 2 : 1;
+        const double ramp = std::sqrt(2.0 * cfg_.acceleration * std::min(count_ + stride, remaining));
+        const auto interval = uint32_t(std::ceil(1e6 * stride / std::min<double>(speed, ramp)));
+        if (now - last_ < std::max(cfg_.minStepUs * stride, interval)) return 0;
+        const bool forward = (direction > 0) != cfg_.reversed;
+        const unsigned next = (phase_ + (forward ? stride : 8 - stride)) % 8;
         if (!driver_.halfStep(next)) return -1;
         phase_ = next;
-        ++count_;
+        count_ += stride;
         last_ = now;
-        if (homed) position += direction;
-        return 1;
+        if (homed) position += direction * int(stride);
+        return int(stride);
     }
 };
 
 enum class Home { UNHOMED, HOMING, HOMING_APPROACH, Z_MIN_DETECTED, BACKOFF, SLOW_REAPPROACH, HOMED, FAULT };
 struct HomingManager {
     Home state = Home::UNHOMED;
-    uint32_t steps = 0;
+    uint32_t steps = 0, searchSteps = 0;
     int remaining = 0;
     bool initialRelease = false;
     void begin(ZAxisController& z, uint32_t now) {
@@ -96,7 +101,10 @@ struct HomingManager {
         z.restartRamp(now);
     }
     const char* tick(uint32_t now, const Settings& cfg, const LimitSwitchManager& sw, ZAxisController& z) {
-        if (!sw.stable) return nullptr;
+        if (!sw.stable) {
+            z.restartRamp(now);
+            return nullptr;
+        }
         if (sw.high) return "MAX_OR_OPEN";
         if (state == Home::HOMING) {
             initialRelease = sw.low;
@@ -123,13 +131,18 @@ struct HomingManager {
             state = Home::HOMED;
             return nullptr;
         }
-        if (steps >= cfg.maxHomeSteps) return "HOME_STEP_LIMIT";
         const bool up = state == Home::BACKOFF;
-        const auto speed = state == Home::HOMING_APPROACH ? cfg.approachSpeed : cfg.slowSpeed;
-        const int result = z.advance(now, up ? 1 : -1, speed, up ? remaining : cfg.maxHomeSteps - steps);
+        if (!up && searchSteps >= cfg.maxHomeSteps) return "HOME_STEP_LIMIT";
+        // On the manual head use the same ramp for the outward stroke as for
+        // the first approach. Keep the final reference search slow.
+        const bool manualBackoff = up && cfg.unloaded;
+        const auto speed = (state == Home::HOMING_APPROACH || manualBackoff)
+            ? cfg.approachSpeed : cfg.slowSpeed;
+        const int result = z.advance(now, up ? 1 : -1, speed, up ? uint32_t(remaining) : cfg.maxHomeSteps - searchSteps);
         if (result < 0) return "Z_IO";
         steps += result;
         if (up) remaining -= result;
+        else searchSteps += result;
         return nullptr;
     }
 };

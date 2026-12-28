@@ -109,7 +109,7 @@ class Preview:
 
 
 @contextmanager
-def serve(host, port, preview, page=PAGE, *, snapshot_encoder=None):
+def serve(host, port, preview, page=PAGE, *, snapshot_encoder=None, command_handler=None, get_handler=None):
     snapshot_lock = Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -170,9 +170,30 @@ def serve(host, port, preview, page=PAGE, *, snapshot_encoder=None):
                                 + str(len(jpeg)).encode() + b"\r\n\r\n" + jpeg + b"\r\n"
                             )
                 else:
-                    self.send_error(404)
+                    found = get_handler(self.path.partition('?')[0]) if get_handler is not None else None
+                    if found is None:
+                        self.send_error(404)
+                    else:
+                        self.respond(*found)
             except (ConnectionError, TimeoutError):
                 pass
+
+        def do_POST(self):
+            if command_handler is None or self.path != '/mission/command':
+                self.send_error(404)
+                return
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= 256:
+                    self.close_connection = True
+                    self.send_error(400)
+                    return
+                body = json.loads(self.rfile.read(length))
+                status, response = command_handler(self.headers.get('X-Mission-Token', ''), body)
+                self.respond('application/json', json.dumps(response).encode(), status=status)
+            except (ValueError, TypeError, ConnectionError, TimeoutError):
+                self.close_connection = True
+                self.send_error(400)
 
     shutdown = False
     with ThreadingHTTPServer((host, port), Handler) as server:

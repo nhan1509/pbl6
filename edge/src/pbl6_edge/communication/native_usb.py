@@ -17,7 +17,9 @@ class NativeUsbTransport:
         port = self.port or (candidates[0] if len(candidates) == 1 else None)
         if port is None:
             raise OSError("Expected one native ESP32-S3 USB port or an explicit --port")
-        self.handle = Serial(port, baudrate=115200, timeout=0, write_timeout=0)
+        import os
+        options = {'exclusive': True} if os.name == 'posix' else {}
+        self.handle = Serial(port, baudrate=115200, timeout=0, write_timeout=0, **options)
 
     def close(self):
         if self.handle is not None:

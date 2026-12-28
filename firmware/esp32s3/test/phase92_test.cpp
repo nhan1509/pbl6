@@ -36,7 +36,7 @@ struct Fake : HardwareIo, PwmHardware {
 Settings fixture() {
     Settings s;
     s.wiringVerified = s.powerVerified = s.limitsVerified = s.mechanicallySafeOnRelease = s.calibrated = true;
-    s.pan = s.tilt = {20, 90, 160, 100, {1000, 2000, 1500}};
+    s.pan = {20, 90, 160, 100, {1000, 2000, 1500}};
     s.lower = s.upper = {Pull::Up, true};
     s.pwmHz = 60;
     s.servoPeriodUs = 10000;
@@ -77,38 +77,29 @@ struct Rig {
         c.tick(now);
     }
     const char* request(Command cmd) { return c.request(cmd, now); }
-    void home(bool active = false) {
-        if (active) { advance(1, true); advance(2000, true); }
+    void runHome(int position) {
+        advance(1, position == 0);
+        advance(cfg.debounceUs, position == 0);
         assert(!request({Op::Home}));
-        advance(2000, active);
-        if (active) {
-            assert(c.home.state == Home::BACKOFF);
-            advance(4000, true);
-            advance(1);
-            advance(4000);
-            advance(1);
+        for (unsigned i = 0; i < 350000 && c.busy(); ++i) {
+            if (uint32_t(i * 100) % (cfg.linkTimeoutUs / 2) == 0)
+                assert(!request({Op::Status}));
+            const auto before = c.home.steps;
+            advance(100, position <= 0);
+            const int moved = int(c.home.steps - before);
+            assert(moved <= 2);
+            position += c.home.state == Home::BACKOFF ? moved : -moved;
+            assert(position >= -1);
         }
-        assert(c.home.state == Home::HOMING_APPROACH);
-        advance(2000);
-        const auto before = io.writes;
-        advance(1, true);
-        advance(1999, true);
-        assert(io.writes == before);
-        advance(1, true);
-        assert(c.home.state == Home::Z_MIN_DETECTED);
-        advance(1, true);
-        advance(4000, true);
-        advance(1);
-        advance(4000);
-        advance(1);
-        assert(c.home.state == Home::SLOW_REAPPROACH);
-        const auto count = io.writes;
-        advance(3999);
-        assert(count == io.writes);
-        advance(1);
-        advance(1, true);
-        advance(2000, true);
-        assert(c.z.homed && c.z.position == 0 && c.state() == State::READY);
+        assert(position <= 0 && c.z.homed && c.z.position == 0 && c.state() == State::READY);
+    }
+    void home(bool active = false) { runHome(active ? 0 : 4); }
+    void finishMove() {
+        for (unsigned i = 0; i < 50000 && c.busy(); ++i) {
+            if (i % 100 == 0) assert(!request({Op::Status}));
+            advance(1000, c.z.position == 0);
+        }
+        assert(!c.busy());
     }
 };
 
@@ -121,20 +112,10 @@ void axesTests() {
     assert(r.request({Op::Z, 0, 0, 201}) && r.request({Op::Z, 0, 0, -1, true}));
     assert(!r.request({Op::Preset, 93, 88, 1}));
     assert(r.request({Op::Home}));
-    r.advance(1999, true);
-    assert(r.c.z.position == 0);
-    r.advance(1, true);
-    assert(r.c.z.position == 1);
-    r.advance(1);
-    r.advance(2000);
-    for (int i = 0; i < 8; ++i) r.advance(2000);
+    r.finishMove();
     assert(r.c.z.position == 10 && r.c.z.mm(10) == 1);
     assert(!r.io.pulses.empty());
-    assert(r.c.pan.commanded == 91 && r.c.tilt.commanded == 89);
-    r.advance(10000);
-    r.advance(10000);
-    assert(!r.c.captureReady() && r.c.state() == State::SETTLING);
-    r.advance(20000);
+    assert(r.c.pan.commanded == 93);
     assert(r.c.captureReady());
     assert(!r.request({Op::Z, 0, 0, -0.5, true}));
     assert(r.c.z.target == 5);
@@ -161,7 +142,8 @@ void safetyTests() {
     assert((SwitchConfig{Pull::Up, false}.active(false)));
     Rig upper;
     upper.home();
-    assert(!upper.request({Op::Z, 0, 0, 200}));
+    assert(upper.request({Op::Z, 0, 0, 151}));
+    assert(!upper.request({Op::Z, 0, 0, 150}));
     upper.advance(2000, true);
     upper.advance(1);
     upper.advance(2000);
@@ -205,32 +187,94 @@ void safetyTests() {
     assert(std::string_view(g.c.fault()) == "MIN_STUCK_OR_OPEN");
 }
 
+void missionInterlockTests() {
+    assert(missionSettings().valid() && missionSettings().travelMm == 150);
+    Rig r;
+    assert(!r.c.driveAllowed());
+    r.advance(1, true);
+    r.advance(2000, true);
+#ifdef PBL6_PTZ_HOLD
+    assert(!r.c.driveAllowed());
+    r.home(true);
+    assert(!r.request({Op::Preset, 90, 90, 1}));
+    r.finishMove();
+    assert(r.c.captureReady() && !r.c.driveAllowed());
+    assert(!r.request({Op::Hold}));
+    assert(r.c.held() && r.c.driveAllowed() && !r.permit.allows(Actuator::Z));
+    const auto writes = r.io.writes;
+    r.advance(400000);
+    assert(r.c.held() && r.c.driveAllowed() && r.io.writes == writes);
+    assert(!r.request({Op::Pan, 93}));
+    assert(!r.c.held() && !r.c.driveAllowed());
+    r.advance(10000); r.advance(10000); r.advance(10000); r.advance(20000);
+    assert(r.c.captureReady());
+    assert(!r.request({Op::Hold}) && r.c.driveAllowed());
+    r.advance(1, true); r.advance(2000, true);
+    assert(!r.c.driveAllowed() && r.c.fault());
+#else
+    assert(r.c.driveAllowed());
+    r.home(true);
+    assert(!r.c.driveAllowed());
+    assert(!r.request({Op::Preset, 90, 90, 0}));
+    r.advance(10000, true);
+    r.advance(20000, true);
+    assert(r.c.captureReady() && !r.c.driveAllowed());
+    assert(!r.request({Op::Stop}));
+    assert(r.c.driveAllowed());
+    assert(!r.request({Op::Home}));
+    assert(!r.request({Op::Stop}));
+    assert(!r.c.driveAllowed());
+#endif
+}
+
 void sequenceTests() {
-    Rig ramp;
-    ramp.home();
-    assert(!ramp.request({Op::Z, 0, 0, 0.5}));
-    ramp.advance(2000, true);
-    ramp.advance(1);
-    ramp.advance(2000);
-    assert(ramp.c.z.position == 2);
-    ramp.advance(1154);
-    assert(ramp.c.z.position == 2);
-    ramp.advance(1);
-    assert(ramp.c.z.position == 3);
-    ramp.advance(1415);
-    ramp.advance(1999);
-    assert(ramp.c.z.position == 4);
-    ramp.advance(1);
-    assert(ramp.c.z.position == 5);
-    constexpr unsigned masks[]{1,3,2,6,4,12,8,9};
+    constexpr unsigned masks[]{1, 3, 2, 6, 4, 12, 8, 9};
     for (bool reversed : {false, true}) {
-        Rig r;
-        r.cfg.reversed = reversed;
-        assert(!r.request({Op::Home}));
-        for (int i = 1; i <= 8; ++i) {
-            r.advance(2000);
-            assert(r.io.mask == masks[(reversed ? i : 8-i) % 8]);
+        for (int direction : {-1, 1}) {
+            Rig r(unloadedSettings());
+            r.cfg.reversed = reversed;
+            assert(!r.request({Op::Arm}));
+            Command jog{Op::Steps};
+            jog.steps = direction * 10;
+            assert(!r.request(jog));
+            const int expectedDirection = reversed ? -direction : direction;
+            unsigned phase = 0;
+            for (unsigned stride : {1U, 2U, 2U, 2U, 2U, 1U}) {
+                const auto before = r.c.travel.sent;
+                r.advance(50000);
+                assert(r.c.travel.sent == before + stride);
+                phase = (phase + (expectedDirection > 0 ? stride : 8 - stride)) % 8;
+                assert(r.io.mask == masks[phase]);
+            }
+            r.advance(300000);
+            assert(!r.c.busy() && r.c.travel.sent == 10 && !r.io.mask);
         }
+    }
+}
+
+void motionBounceTests() {
+    auto settings = unloadedSettings();
+    for (auto op : {Op::Home, Op::Steps, Op::Z}) {
+        Rig r(settings);
+        assert(!r.request({Op::Arm}));
+        if (op == Op::Z) {
+            r.c.z.homed = true;
+            r.c.z.position = 1000;
+        }
+        assert(!r.request({op, 0, 0, 40, false, 2000}));
+        for (int i = 0; i < 300; ++i) {
+            if (i % 100 == 0) assert(!r.request({Op::Status}));
+            r.advance(2000);
+        }
+        const auto before = r.io.writes;
+        r.advance(1, true);
+        r.advance(10000);
+        r.advance(49999);
+        r.advance(1);
+        r.advance(3000);
+        assert(r.io.writes == before);
+        r.advance(40000);
+        assert(r.io.writes > before);
     }
 }
 std::vector<std::string> replies;
@@ -253,9 +297,10 @@ void protocolTests() {
         if (count == 11) assert(request.cmd.op == Op::Arm);
         if (count == 12) assert(request.cmd.op == Op::Pair && request.cmd.pan == 60 && request.cmd.tilt == 120);
         if (count == 13) assert(request.cmd.op == Op::Steps && request.cmd.steps == -512);
-        if (count == 14) assert(request.cmd.op == Op::Cycle && request.cmd.steps == 25920);
+        if (count == 14) assert(request.cmd.op == Op::Cycle && request.cmd.steps == 21600);
+        if (count == 15) assert(request.cmd.op == Op::Hold);
     }
-    assert(count == 14);
+    assert(count == 15);
     constexpr auto first = R"({"command_id":"PTZ_001","sequence":1,"type":"PTZ_HOME","payload":{}})";
     handler.dispatch(first, rig.now);
     assert(replies.size() == 1 && replies.back().find("ACCEPTED") != line.npos);
@@ -303,7 +348,7 @@ void headUsbTests() {
         assert(sample(29999, true) == Event::Recovered);
         assert(!r.request({Op::Status}) && r.c.armed());
     }
-    assert(!r.request({Op::Pair, 60, 90}));
+    assert(!r.request({Op::Pan, 60}));
     assert(sample(20000, false) == Event::None);
     assert(sample(30000, false) == Event::Disconnected);
     assert(!r.c.requiresLink() && r.c.state() == State::FAULT);
@@ -314,29 +359,123 @@ void headUsbTests() {
     assert(!r.c.armed() && std::string_view(r.c.fault()) == "LINK_LOST");
 }
 
+void minReleaseTests() {
+    for (bool homing : {false, true}) {
+        for (bool stuck : {false, true}) {
+            Rig r(unloadedSettings());
+            r.advance(1, true);
+            r.advance(50000, true);
+            assert(!r.request({Op::Arm}));
+            Command cmd{homing ? Op::Home : Op::Steps};
+            cmd.steps = 1440; // CLI full 720
+            assert(!r.request(cmd));
+            unsigned total = 0;
+            bool fastOutward = false;
+            unsigned previous = 0;
+            for (unsigned i = 0; i < 60000 && r.c.busy(); ++i) {
+                if (i % 2000 == 0) assert(!r.request({Op::Status}));
+                r.advance(100, stuck || total < 80);
+                const unsigned count = homing ? r.c.home.steps : r.c.travel.sent;
+                if (count != total) {
+                    assert(count == total + 1 || count == total + 2);
+                    if (total && r.now - previous <= 5000) fastOutward = true;
+                    previous = r.now;
+                    total = count;
+                }
+                if (homing && !stuck && r.c.home.state == Home::HOMING_APPROACH) break;
+            }
+            assert(fastOutward);
+            if (stuck) {
+                assert(!r.c.armed() && !r.io.mask && r.c.state() == State::FAULT);
+                assert(total == (homing ? 144U : 256U));
+                assert(std::string_view(r.c.fault()) == (homing ? "MIN_STUCK_OR_OPEN" : "STUCK_OR_OPEN"));
+            } else {
+                assert(!r.c.fault() && !r.c.limits.low);
+                assert(total == (homing ? 144U : 1440U));
+            }
+        }
+    }
+}
+
+void installedAxesTests() {
+    Rig pan(unloadedSettings());
+    assert(!pan.request({Op::Arm}));
+    for (int angle : {0, 180}) {
+        assert(!pan.request({Op::Pan, double(angle)}));
+        for (int i = 0; i < 115; ++i) {
+            if (i % 20 == 0) assert(!pan.request({Op::Status}));
+            const double before = pan.c.pan.commanded;
+            pan.advance(20000);
+            assert(std::abs(pan.c.pan.commanded - before) <= 2);
+        }
+        assert(!pan.c.busy() && pan.c.pan.commanded == angle);
+        assert(pan.io.pulses.back() == (angle ? 2400U : 544U) * 16384 / 20000);
+    }
+    for (int start : {0, 73, 5400, 10800, 14400}) {
+        Rig h(unloadedSettings());
+        assert(!h.request({Op::Arm}));
+        h.runHome(start);
+        assert(h.c.home.searchSteps <= h.cfg.maxHomeSteps);
+        assert(h.c.z.steps(h.cfg.travelMm) == 10800);
+    }
+}
+
+void referencedTravelTests() {
+    Rig r(unloadedSettings());
+    assert(!r.request({Op::Arm}));
+    r.runHome(73);
+    const auto before = r.io.writes;
+    for (auto cmd : {Command{Op::Steps, 0, 0, 0, false, -1},
+                     Command{Op::Steps, 0, 0, 0, false, 10801},
+                     Command{Op::Z, 0, 0, 150.001},
+                     Command{Op::Preset, 90, 90, -0.001}}) {
+        assert(std::string_view(r.request(cmd)) == "RANGE");
+        assert(r.io.writes == before && !r.c.busy());
+    }
+    assert(!r.request({Op::Steps, 0, 0, 0, false, 10799}));
+    r.finishMove();
+    assert(r.c.metric() && r.c.z.position == 10799 && r.c.home.state == Home::HOMED);
+    assert(std::string_view(r.request({Op::Steps, 0, 0, 0, false, 2})) == "RANGE");
+    assert(!r.request({Op::Steps, 0, 0, 0, false, 1}));
+    r.finishMove();
+    assert(r.c.metric() && r.c.z.position == 10800);
+    // The mechanical MAX can be beyond the software limit.
+    assert(!r.request({Op::Cycle, 0, 0, 0, false, 21600}));
+    for (unsigned i = 0; i < 500000 && r.c.busy(); ++i) {
+        if (i % 2500 == 0) assert(!r.request({Op::Status}));
+        r.advance(100, r.c.z.position == 0);
+        assert(r.c.z.position >= 0 && r.c.z.position <= 10800);
+    }
+    assert(!r.c.busy() && !r.c.fault() && r.c.metric());
+    assert(r.c.z.position == 10800 && r.c.travel.sent == 21600 && r.c.travel.reversals == 2);
+    assert(!r.request({Op::Steps, 0, 0, 0, false, -10800}));
+    r.finishMove();
+    assert(r.c.metric() && r.c.z.position == 0);
+}
+
 void fullTravelTests() {
     for (bool missing : {false, true}) {
         Rig r(unloadedSettings());
         assert(!r.request({Op::Arm}));
         Command cycle{Op::Cycle};
-        cycle.steps = 25920;
+        cycle.steps = 21600;
         assert(!r.request(cycle));
-        int position = 6480;
+        int position = 5399;
         for (unsigned i = 0; i < 500000 && r.c.busy(); ++i) {
             if (i % 2500 == 0) assert(!r.request({Op::Status}));
             const int dir = r.c.travel.direction;
             const auto sent = r.c.travel.sent;
-            r.advance(100, !missing && position == 0, !missing && position == 12960);
-            if (r.c.travel.sent > sent) position += dir;
-            if (!missing) assert(position >= 0 && position <= 12960);
+            r.advance(100, !missing && position <= 0, !missing && position >= 10800);
+            position += dir * int(r.c.travel.sent - sent);
+            if (!missing) assert(position >= -1 && position <= 10801);
         }
         assert(!r.c.busy() && r.io.mask == 0);
         if (missing) {
             assert(r.c.state() == State::FAULT && !r.c.armed());
-            assert(r.c.travel.sent == 12960 && std::string_view(r.c.fault()) == "NO_LIMIT");
+            assert(r.c.travel.sent == 10800 && std::string_view(r.c.fault()) == "NO_LIMIT");
         } else {
-            assert(r.c.travel.sent == 25920 && r.c.travel.reversals == 2);
-            assert(position == 6480 && r.c.armed() && !r.c.metric());
+            assert(r.c.travel.sent == 21600 && r.c.travel.reversals == 2);
+            assert(position == 5399 && r.c.armed() && !r.c.metric());
         }
     }
 }
@@ -349,10 +488,17 @@ void unloadedTests() {
     assert(!r.request({Op::Arm}));
     assert(r.request({Op::Z, 0, 0, 1}));
     assert(r.request({Op::Pair, 60, 181}));
-    assert(!r.request({Op::Pair, 60, 120}));
-    for (int i = 0; i < 25; ++i) r.advance(20000);
+    assert(r.request({Op::Tilt, 0, 90}));
+    assert(r.request({Op::Pair, 60, 120}));
+    assert(!r.request({Op::Pan, 60}));
+    assert(!r.permit.allows(Actuator::Tilt));
+    r.advance(20000);
+    assert(r.c.pan.commanded == 90);
+    r.advance(20000);
+    assert(r.c.pan.commanded == 88);
+    for (int i = 0; i < 32; ++i) r.advance(20000);
     assert(r.c.state() == State::UNHOMED && !r.c.captureReady());
-    assert(r.c.pan.commanded == 60 && r.c.tilt.commanded == 120 && r.io.mask == 0);
+    assert(r.c.pan.commanded == 60 && r.io.mask == 0);
     Command steps{Op::Steps};
     steps.steps = 12961;
     assert(r.request(steps));
@@ -362,7 +508,7 @@ void unloadedTests() {
     steps.op = Op::Steps;
     steps.steps = -4;
     assert(!r.request(steps));
-    for (int i = 0; i < 4; ++i) r.advance(20000);
+    for (int i = 0; i < 3; ++i) r.advance(50000);
     assert(r.c.travel.sent == 4 && r.io.mask && !r.c.metric());
     r.advance(300000);
     assert(!r.io.mask);
@@ -394,21 +540,8 @@ void unloadedTests() {
 
     Rig h(unloadedSettings());
     assert(!h.request({Op::Arm}));
-    assert(!h.request({Op::Home}));
-    h.advance(50000);
-    h.advance(1, true);
-    h.advance(50000, true);
-    h.advance(1, true);
-    h.advance(1);
-    for (int i = 0; i < 270; ++i) {
-        if (i % 20 == 0) assert(!h.request({Op::Status}));
-        h.advance(20000);
-    }
-    assert(h.c.home.state == Home::SLOW_REAPPROACH);
-    h.advance(1, true);
-    h.advance(50000, true);
-    assert(h.c.z.homed && h.c.metric() && h.c.state() == State::READY);
-    assert(h.c.z.steps(180) == 12960 && h.c.z.mm(6480) == 90);
+    h.runHome(73);
+    assert(h.c.z.steps(150) == 10800 && h.c.z.mm(6480) == 90);
     assert(h.request({Op::Preset, 60, 120, 181}));
     assert(!h.request({Op::Preset, 60, 120, 1}));
     h.advance(20000, true);
@@ -440,11 +573,17 @@ void unloadedTests() {
 }
 int main() {
     headUsbTests();
+    motionBounceTests();
+    minReleaseTests();
+    installedAxesTests();
+    referencedTravelTests();
     fullTravelTests();
     unloadedTests();
     protocolTests();
     axesTests();
     safetyTests();
+    missionInterlockTests();
     sequenceTests();
     puts("Phase 9.2 PTZ native checks passed");
 }
+

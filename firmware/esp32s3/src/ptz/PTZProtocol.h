@@ -117,8 +117,8 @@ public:
         if (!s_.empty()) return false;
         constexpr View names[]{"PTZ_HOME","PTZ_PAN","PTZ_TILT","PTZ_Z","PTZ_PRESET",
                                "PTZ_STATUS","PTZ_STOP","PTZ_ESTOP","PTZ_CLEAR_FAULT",
-                               "PTZ_PAIR","PTZ_STEPS","PTZ_CYCLE","PTZ_ARM_UNLOADED"};
-        constexpr unsigned required[]{0,1,2,4,7,0,0,0,0,3,16,16,0};
+                               "PTZ_PAIR","PTZ_STEPS","PTZ_CYCLE","PTZ_ARM_UNLOADED","PTZ_HOLD"};
+        constexpr unsigned required[]{0,1,2,4,7,0,0,0,0,3,16,16,0,0};
         for (unsigned i = 0; i < std::size(names); ++i) {
             if (name == names[i]) {
                 r.cmd.op = static_cast<Op>(i);
@@ -141,11 +141,16 @@ struct PTZTelemetry {
                                       "POSITION_REACHED","FAULT","ESTOP"};
         constexpr const char* phases[]{"UNHOMED","HOMING","HOMING_APPROACH","Z_MIN_DETECTED",
                                       "BACKOFF","SLOW_REAPPROACH","HOMED","FAULT"};
-        char p[32], t[32], z[32], target[32], pt[32], tt[32];
+        char p[32], z[32], target[32], pt[32];
         number(p, c.pan.known, c.pan.commanded);
-        number(t, c.tilt.known, c.tilt.commanded);
         number(pt, c.pan.known || c.pan.moving, c.pan.target);
+#ifdef PBL6_PAN_TILT_ONLY
+        char t[32], tt[32];
+        number(t, c.tilt.known, c.tilt.commanded);
         number(tt, c.tilt.known || c.tilt.moving, c.tilt.target);
+#else
+        constexpr auto t = "null", tt = "null";
+#endif
         number(z, c.metric(), c.metric() ? c.z.mm(c.z.position) : 0);
         number(target, c.metric(), c.metric() ? c.z.mm(c.z.target) : 0);
         return std::snprintf(out, capacity,
@@ -153,9 +158,18 @@ struct PTZTelemetry {
             R"("pan_target":%s,"tilt_target":%s,"pan_commanded":%s,"tilt_commanded":%s,)"
             R"("pan_estimated":%s,"tilt_estimated":%s,"z_target_mm":%s,"z_estimated_mm":%s,)"
             R"("z_min":%d,"z_max":%d,"stable":%d,"capture_ready":%d,"verified_physical":false,)"
+#ifdef PBL6_PAN_TILT_ONLY
+            R"("minor":3,"held":%d,"armed":%d,"unloaded":%d,"high":%u,"steps":%u,"dir":%d,"reversals":%u})" "\n",
+#elif defined(PBL6_PTZ_HOLD)
+            R"("minor":2,"held":%d,"armed":%d,"unloaded":%d,"high":%u,"steps":%u,"dir":%d,"reversals":%u})" "\n",
+#else
             R"("minor":1,"armed":%d,"unloaded":%d,"high":%u,"steps":%u,"dir":%d,"reversals":%u})" "\n",
+#endif
             id, status, states[unsigned(c.state())], error ? error : "NONE", phases[unsigned(c.home.state)],
-            pt, tt, p, t, p, t, target, z, c.limits.low, c.limits.high, c.limits.stable, c.captureReady(),
+            pt, tt, p, t, p, t, target, z, c.limits.low, c.limits.high, c.inputsStable(), c.captureReady(),
+#ifdef PBL6_PTZ_HOLD
+            c.held(),
+#endif
             c.armed(), c.unloaded(), unsigned(high), unsigned(c.travel.sent), c.travel.direction,
             unsigned(c.travel.reversals));
     }
@@ -164,6 +178,7 @@ struct PTZTelemetry {
 class PTZCommandHandler {
     PTZController& c_;
     bool (*write_)(View);
+    bool (*motionAllowed_)() = nullptr;
     uint32_t highId_ = 0, highSequence_ = 0;
     char pending_[15]{};
     void emit(const char* id, const char* status, const char* error = nullptr) {
@@ -178,7 +193,8 @@ class PTZCommandHandler {
         pending_[0] = 0;
     }
 public:
-    PTZCommandHandler(PTZController& c, bool (*writer)(View)) : c_(c), write_(writer) {}
+    PTZCommandHandler(PTZController& c, bool (*writer)(View), bool (*motionAllowed)() = nullptr)
+        : c_(c), write_(writer), motionAllowed_(motionAllowed) {}
     void dispatch(View line, uint32_t now) {
         if (pending_[0] && c_.fault()) finish();
         Request r;
@@ -188,6 +204,8 @@ public:
         highId_ = r.number;
         highSequence_ = r.sequence;
         const auto op = r.cmd.op;
+        if (motionAllowed_ && op != Op::Status && op != Op::Stop && op != Op::Estop && !motionAllowed_())
+            return emit(r.id, "REJECTED", "VEHICLE_ARMED");
         if (auto error = c_.request(r.cmd, now)) return emit(r.id, "REJECTED", error);
         if (op == Op::Stop || op == Op::Estop) finish(op == Op::Stop ? "STOPPED" : "ESTOP");
         const bool longRunning = op <= Op::Preset || op == Op::Pair || op == Op::Steps || op == Op::Cycle;

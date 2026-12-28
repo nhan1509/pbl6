@@ -17,9 +17,10 @@ class LookaheadRecorder:
     event_limit = 8
     byte_limit = 24 * 1024 * 1024
 
-    def __init__(self, root, tracker, logger, *, capture_field_stops=False):
+    def __init__(self, root, tracker, logger, *, capture_field_stops=False, only_field_stops=False):
         self.root, self.tracker, self.logger = root, tracker, logger
         self.capture_field_stops = capture_field_stops
+        self.only_field_stops = only_field_stops
         self.history = deque(maxlen=self.context_frames)
         self.pending = None
         self.previous_failure = False
@@ -45,7 +46,7 @@ class LookaheadRecorder:
             self.logger({"event": "lookahead_capture_incomplete", "reason": "writer_timeout"})
 
     def observe(self, status, vision, debug, path):
-        failed = path.command.stop_reason == "lookahead_unavailable" or (
+        failed = (not self.only_field_stops and path.command.stop_reason == "lookahead_unavailable") or (
             self.capture_field_stops and status.get("field_stop_triggered", False))
         frame = (status, vision, debug, path)
         if self.pending is not None:

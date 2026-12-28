@@ -1,6 +1,24 @@
 # PTZ JSONL v1.1 cho ESP32-S3
 
-Chỉ profile `n8r2_ptz` sử dụng giao thức này. V1 của bánh xe, PTZ_SIM v1 và schema NVS v1 giữ nguyên.
+## Extension v1.2: mission pose hold
+
+The opt-in `n8r2_mission_ptz_hold` profile returns `minor: 2` and `held: 0/1`.
+Vehicle Serial V1/mission capability `ol=7` stays compatible. Pi must explicitly
+require PTZ minor 2 before starting this workflow. Existing minor 1 profiles
+continue to require PARK and STOP before driving.
+
+`PTZ_HOLD` takes `{}` and returns ACCEPTED then EXECUTED only after a valid
+settled position. It retains the static stepper phase and servo pulses, with
+the permit for changing any axis disabled. Drive ARM requires `held=1`, valid
+reference and stable matching limit inputs. While drive is armed, PTZ motion
+commands are rejected. The existing MotionLink checks the drive guard on every
+control tick. STOP/E_STOP, USB loss, contradictory or inconsistent limits
+revoke hold and apply the existing safe output behavior. Motion watchdog and
+vehicle lease remain in force. No motion is authorized by boot/reset.
+
+Shared request vector: `tests/contract/ptz_jsonl_v1.jsonl`, sequence 15.
+
+Profile `n8r2_ptz` và `n8r2_mission_ptz` sử dụng giao thức này. V1 của bánh xe và schema NVS v1 giữ nguyên. Z tối đa 150 mm trên cả profile mô phỏng và phần cứng.
 Dùng một cổng USB Serial/JTAG và một chủ cổng SerialService. Mỗi dòng bắt đầu bằng V đi tới MotionLink,
 dòng JSON tới PTZCommandHandler. V1 giữ CRC cũ. JSONL không có CRC ứng dụng, không tự retry.
 Không ghép byte giữa hai dòng. TX PTZ có 6 slot riêng, ưu tiên V1 tại ranh giới dòng.
@@ -37,18 +55,21 @@ không dùng exponent. Không chấp nhận boolean thay cho số. Version 1 g�
 | PTZ_CLEAR_FAULT | {} | Sau kiểm tra, cả hai limit ổn định và nhả, cấu hình hợp lệ |
 | PTZ_ARM_UNLOADED | {} | Mở phiên không tải sau kiểm tra liên động, chưa cấp xung |
 | PTZ_PAIR | {"pan":60,"tilt":120} | Kiểm tra và đặt đồng thời hai góc |
-| PTZ_STEPS | {"steps":-512} | Số half-step nguyên có dấu, trị tuyệt đối 1–12960 |
-| PTZ_CYCLE | {"steps":25920} | Dấu chọn chiều đầu, trị tuyệt đối 1–25920 là tổng số half-step |
+| PTZ_STEPS | {"steps":-512} | Số half-step nguyên có dấu, trị tuyệt đối 1–10800 |
+| PTZ_CYCLE | {"steps":21600} | Dấu chọn chiều đầu, trị tuyệt đối 1–21600 là tổng số half-step |
 
 Trong cấu hình không tải, Pi phải gửi ARM rõ ràng trước mọi chuyển động, kể cả HOME.
 Client v1 vẫn đọc được STATUS và có thể dừng. Thiếu ARM bị từ chối với NOT_ARMED.
-Pan và Tilt chạy được khi UNHOMED. Z theo mm và PRESET cần HOME. STEPS và CYCLE
-chỉ có trong cấu hình không tải, xóa mốc Z, chạy xong nhả cuộn dây.
-CYCLE đổi chiều khi công tắc phía trước ổn định, báo NO_LIMIT nếu cần đi tiếp
-sau 12960 half-step cùng chiều mà chưa thấy công tắc. STOP, ESTOP, mất liên lạc hoặc lỗi thu hồi ARM.
+Pan chạy được khi UNHOMED. Z theo mm và PRESET cần HOME. STEPS và CYCLE chỉ dùng trong cấu hình
+không tải. Sau HOME, STEPS giữ mốc và từ chối đích ngoài 0–10800 với RANGE. CYCLE cũng giữ mốc và
+đảo chiều tại biên phần mềm hoặc công tắc đúng vị trí. Khi chưa HOME, STEPS giới hạn 10800 nửa bước
+mỗi lệnh và CYCLE giới hạn 10800 nửa bước mỗi chặng. CYCLE báo NO_LIMIT nếu đã phát đủ một chặng
+và cần đi tiếp mà chưa thấy công tắc. Vị trí tuyệt đối chỉ có sau HOME.
+STOP, ESTOP, mất liên lạc hoặc lỗi thu hồi ARM.
 
 Các con số trong bảng chỉ minh họa cú pháp. Không dùng preset SIM cho thiết bị thật.
 E_STOP V1 hợp lệ ngắt cả xe và PTZ. PTZ_ESTOP dành riêng cho đầu chụp.
+Profile mission sử dụng cấu hình đã được người vận hành xác minh, trả `unloaded=0`. HOME và PRESET được thực hiện khi xe đã khóa. Khi bánh xe đang được cấp quyền, MCU từ chối lệnh PTZ chuyển động với `VEHICLE_ARMED`. ARM bánh xe yêu cầu Z_MIN ổn định, PTZ đã park và tắt đầu ra; vi phạm trả `PTZ_INTERLOCK`. Sau bất kỳ chuyển động PTZ nào, phải hoàn tất preset (90°, 90°, 0 mm) rồi PTZ_STOP trước ARM. Nếu mất liên động trong khi xe chạy, MCU dừng với `PTZ_INTERLOCK`.
 Mọi lệnh kể cả dừng phải có ID và sequence mới. Không dùng serial thay cho ngắt khẩn cấp phần cứng.
 
 ## Phản hồi và thời gian

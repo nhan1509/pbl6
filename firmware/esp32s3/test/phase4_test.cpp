@@ -597,6 +597,107 @@ void serialFieldPivotIsBoundedAndCannotRestart() {
     assert(!serial.armed() && !rig.drive.report().permit);
 }
 
+void serialMissionMaintainsLeaseBeyondExperimentalLimit() {
+    Rig rig(drive::experimentalDriveConfig);
+    link::MotionLink serial(rig.drive, recordFrame, false, 0x1234, true, true, true, true);
+    serial.connect();
+    frames.clear();
+    wire(serial, 1, "HELLO", "", 10000);
+    assert(sent("ol=7,pwm_max=255,field=1,manual_pwm=1,turn_rev=240|"));
+    constexpr uint32_t armAt = 30000;
+    wire(serial, 2, "ARM_PWM", "confirm=FIELD,boot_id=00001234,arm_token=1", armAt);
+    unsigned seq = 3;
+    uint32_t now = armAt+10000;
+    for (; now < armAt+61000000; now += 10000) {
+        if ((now-armAt)%30000 == 0) { ++rig.l.total; ++rig.r.total; }
+        serial.tick(now);
+        if ((now-armAt)%100000 == 10000) {
+            wire(serial, seq++, "HEARTBEAT", "motion_permit=1", now);
+            wire(serial, seq++, "SET_WHEEL_PWM", "left_pwm=120,right_pwm=200,lease_ms=200", now);
+        }
+    }
+    assert(serial.armed() && rig.drive.report().permit);
+    for (uint32_t end=now+400000; now<end; now+=10000) serial.tick(now);
+    assert(!serial.armed() && !rig.drive.report().permit);
+}
+
+void serialHalfTurnIsBoundedAndTimed() {
+    Rig rig(drive::experimentalDriveConfig);
+    // Largest ids and token: the HELLO reply must still fit one frame.
+    link::MotionLink serial(rig.drive, recordFrame, false, 0xFFFFFFFF, true, true, true, true);
+    serial.connect();
+    frames.clear();
+    wire(serial, 4294960000U, "HELLO", "", 10000);
+    assert(sent("|DONE|HELLO|") && sent("manual_pwm=1,turn_rev=240|"));
+
+    Rig turnRig(drive::experimentalDriveConfig);
+    link::MotionLink turn(turnRig.drive, recordFrame, false, 0x1234, true, true, true, true);
+    turn.connect();
+    wire(turn, 1, "HELLO", "", 10000);
+    wire(turn, 2, "ARM_PWM", "confirm=FIELD,boot_id=00001234,arm_token=1", 20000);
+    frames.clear();
+    wire(turn, 3, "SET_MANUAL_PWM", "left_pwm=-241,right_pwm=230,lease_ms=280", 30000);
+    assert(sent("command_id=3,code=INVALID"));
+    wire(turn, 4, "SET_MANUAL_PWM", "left_pwm=-230,right_pwm=-230,lease_ms=150", 40000);
+    assert(sent("command_id=4,code=INVALID"));
+    wire(turn, 5, "SET_MANUAL_PWM", "left_pwm=-230,right_pwm=0,lease_ms=150", 50000);
+    assert(sent("command_id=5,code=INVALID"));
+    wire(turn, 6, "SET_MANUAL_PWM", "left_pwm=200,right_pwm=200,lease_ms=280", 60000);
+    assert(sent("command_id=6,code=INVALID"));
+    unsigned seq = 7;
+    bool rejected = false;
+    uint32_t now = 70000, rejectedAt = 0;
+    for (; now < 18000000 && !rejected; now += 10000) {
+        if (now % 50000 == 0) { ++turnRig.l.total; ++turnRig.r.total; }
+        turn.tick(now);
+        if (now % 100000 != 0) continue;
+        frames.clear();
+        wire(turn, seq++, "HEARTBEAT", "motion_permit=1", now);
+        wire(turn, seq++, "SET_MANUAL_PWM", "left_pwm=-230,right_pwm=230,lease_ms=280", now);
+        if (now == 200000) assert(sent("|DONE|SET_MANUAL_PWM|"));
+        if (now == 300000) assert(turnRig.drive.report().wheel[0].pwm == -230 && turnRig.drive.report().wheel[1].pwm == 230);
+        rejected = sent("code=DRIVE_REJECTED");
+        rejectedAt = now;
+    }
+    assert(rejected && rejectedAt >= 14500000 && rejectedAt <= 15200000);
+    // Without a newer accepted command the lease stops both wheels.
+    for (const uint32_t end = now + 400000; now < end; now += 10000) turn.tick(now);
+    assert(!turn.armed() && !turnRig.drive.report().permit && turnRig.drive.report().wheel[0].pwm == 0);
+
+    // A burst turn rests between commands without a new ARM.
+    Rig restRig(drive::experimentalDriveConfig);
+    link::MotionLink rest(restRig.drive, recordFrame, false, 0x1234, true, true, true, true);
+    rest.connect();
+    wire(rest, 1, "HELLO", "", 10000);
+    wire(rest, 2, "ARM_PWM", "confirm=FIELD,boot_id=00001234,arm_token=1", 20000);
+    seq = 3;
+    for (now = 30000; now < 6000000; now += 10000) {
+        const bool powered = (now / 500000) % 2;
+        if (powered && now % 50000 == 0) { ++restRig.l.total; ++restRig.r.total; }
+        rest.tick(now);
+        if (now % 50000 != 0) continue;
+        frames.clear();
+        if (now % 100000 == 0) wire(rest, seq++, "HEARTBEAT", "motion_permit=1", now);
+        else {
+            wire(rest, seq++, "SET_MANUAL_PWM", powered ? "left_pwm=205,right_pwm=-205,lease_ms=280" :
+                 "left_pwm=0,right_pwm=0,lease_ms=200", now);
+            assert(sent("|DONE|SET_MANUAL_PWM|"));
+            if (!powered) assert(!restRig.drive.report().permit);
+        }
+    }
+    assert(rest.armed());
+
+    // Losing the Pi in the middle of a turn also stops it.
+    Rig lostRig(drive::experimentalDriveConfig);
+    link::MotionLink lost(lostRig.drive, recordFrame, false, 0x1234, true, true, true, true);
+    lost.connect();
+    wire(lost, 1, "HELLO", "", 10000);
+    wire(lost, 2, "ARM_PWM", "confirm=FIELD,boot_id=00001234,arm_token=1", 20000);
+    wire(lost, 3, "SET_MANUAL_PWM", "left_pwm=-240,right_pwm=240,lease_ms=280", 30000);
+    for (now = 40000; now < 400000; now += 10000) lost.tick(now);
+    assert(!lost.armed() && !lostRig.drive.report().permit);
+}
+
 void serialManualPwmIsCapabilityGatedBoundedAndReleasable() {
     auto config = drive::fieldDriveConfig;
     config.allowManualPwm = true;
@@ -807,8 +908,10 @@ int main() {
     liftedUsbPresenceRejectsContinuousLoss();
     serialPwmFieldRequiresFieldConfirmationAndStopsAtLimit();
     serialExperimentalFieldHasSeparateCapabilityAndLimits();
+    serialMissionMaintainsLeaseBeyondExperimentalLimit();
     serialFieldPivotIsBoundedAndCannotRestart();
     serialManualPwmIsCapabilityGatedBoundedAndReleasable();
+    serialHalfTurnIsBoundedAndTimed();
     activeRecoverySequenceAndSafety();
     serialActiveRecoveryRejectsTrackingAndStops();
     activeRecoveryStopCancelAndUsbDisconnect();

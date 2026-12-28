@@ -11,4 +11,5 @@
 {"command_id":"PTZ_011","sequence":11,"type":"PTZ_ARM_UNLOADED","payload":{}}
 {"command_id":"PTZ_012","sequence":12,"type":"PTZ_PAIR","payload":{"pan":60,"tilt":120}}
 {"command_id":"PTZ_013","sequence":13,"type":"PTZ_STEPS","payload":{"steps":-512}}
-{"command_id":"PTZ_014","sequence":14,"type":"PTZ_CYCLE","payload":{"steps":25920}}
+{"command_id":"PTZ_014","sequence":14,"type":"PTZ_CYCLE","payload":{"steps":21600}}
+{"command_id":"PTZ_015","sequence":15,"type":"PTZ_HOLD","payload":{}}

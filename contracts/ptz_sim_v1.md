@@ -29,7 +29,7 @@ Không chạy lại hay tự retry. Tạo phiên mới trước khi hết bộ �
 | PTZ_ESTOP | Không | Hủy chuyển động, chốt ESTOP ngay cả khi đang FAULT |
 | PTZ_CLEAR_FAULT | Không | Chỉ khi đang chốt lỗi và đầu vào an toàn, về UNHOMED |
 
-Pan và tilt 0–180 độ mô phỏng, Z 0–200 mm. Không có vị trí vật lý nào được xác minh.
+Pan và tilt 0–180 độ mô phỏng, Z 0–150 mm. Không có vị trí vật lý nào được xác minh.
 Preset HOME chỉ là tọa độ. Chỉ PTZ_HOME thiết lập mốc.
 
 ## Phản hồi

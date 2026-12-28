@@ -62,18 +62,18 @@ class SimulationTests(unittest.IsolatedAsyncioTestCase):
     async def test_ranges_both_ends(self):
         await self.ptz.home()
         for index in range(3):
-            for bad in (-1, 181 if index < 2 else 201, True, 1.2):
+            for bad in (-1, 181 if index < 2 else 151, True, 1.2):
                 target = [0, 0, 0]
                 target[index] = bad
                 with self.assertRaises(ValueError):
                     await self.ptz.move(*target)
-        await self.ptz.move(180, 180, 200)
+        await self.ptz.move(180, 180, 150)
         self.assertEqual(self.ptz.tracker.limits, (False, True))
         await self.ptz.move(0, 0, 0)
         self.assertEqual(self.ptz.tracker.limits, (True, False))
 
     def test_mcu_rejections(self):
-        for i, target in enumerate([(181, 0, 0), (0, 181, 0), (0, 0, 201), (0, 0, -1)], 1):
+        for i, target in enumerate([(181, 0, 0), (0, 181, 0), (0, 0, 151), (0, 0, -1)], 1):
             r = self.request(i, "PTZ_MOVE", **dict(zip(("pan", "tilt", "z"), map(str, target))))
             self.assertEqual(r[0].payload["accepted"], "0")
             self.assertIn(r[0].payload["error"], ("RANGE", "SCHEMA"))

@@ -35,3 +35,4 @@ p6_recovery_complete	1	V1|0123456789abcdef|54|EVENT|RECOVERY_COMPLETE|rid=17,st=
 p6_recovery_failed	1	V1|0123456789abcdef|55|EVENT|RECOVERY_FAILED|rid=17,st=FAULT_STOP,dir=1,at=1,ms=900,rev=3,rot=0,fwd=0,why=VISION_TIMEOUT|D347
 p6_recovery_duplicate_id	0	V1|0123456789abcdef|56|CMD|RECOVERY_VISION_UPDATE|rid=17,rid=18,frame=332,age=18,vis=2|ADC3
 experimental_hello	1	V1|0123456789abcdef|1|DONE|HELLO|command_id=1,boot_id=00001234,arm_token=1,profile=PHASE5,bench=0,cal=0,ol=6,pwm_max=255,field=1,manual_pwm=1|95CF
+mission_hello	1	V1|0123456789abcdef|1|DONE|HELLO|command_id=1,boot_id=00001234,arm_token=1,profile=PHASE5,bench=0,cal=0,ol=7,pwm_max=255,field=1,manual_pwm=1|09EA

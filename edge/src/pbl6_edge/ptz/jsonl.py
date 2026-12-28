@@ -10,7 +10,7 @@ FIELDS = {
     "PTZ_PRESET": ("pan", "tilt", "z_mm"), "PTZ_STATUS": (), "PTZ_STOP": (),
     "PTZ_ESTOP": (), "PTZ_CLEAR_FAULT": (),
     "PTZ_PAIR": ("pan", "tilt"), "PTZ_STEPS": ("steps",), "PTZ_CYCLE": ("steps",),
-    "PTZ_ARM_UNLOADED": (),
+    "PTZ_ARM_UNLOADED": (), "PTZ_HOLD": (),
 }
 
 

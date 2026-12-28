@@ -34,8 +34,8 @@ class PanBenchTests(unittest.TestCase):
         with patch("builtins.input", return_value="y") as confirm, patch("builtins.print"):
             self.assertTrue(run(self.port, self.record))
         confirm.assert_called_once()
-        self.assertEqual(self.record["commanded_us"], [1500, 1333, 1667])
-        self.assertEqual(self.record["requested_angles_deg"], [60, 120])
+        self.assertEqual(self.record["commanded_us"], [1472, 544, 2400])
+        self.assertEqual(self.record["requested_angles_deg"], [0, 180])
         self.assertEqual([c.args[0] for c in self.port.write.call_args_list], self.commands)
         self.assertTrue(self.record["pwm_off_confirmed"])
 
@@ -66,8 +66,8 @@ class PanBenchTests(unittest.TestCase):
             run(self.port, self.record)
         self.assertEqual(self.record["firmware_reason"], "TIMEOUT")
         self.assertTrue(self.record["pwm_off_confirmed"])
-        self.assertEqual(self.record["commanded_us"], [1500])
-        self.assertEqual(self.port.write.call_args.args[0], b"PAN 1333\n")
+        self.assertEqual(self.record["commanded_us"], [1472])
+        self.assertEqual(self.port.write.call_args.args[0], b"PAN 544\n")
 
     def test_estop_on_reopen_only_sends_status(self):
         self.port.read_until.side_effect = [
@@ -93,8 +93,8 @@ class PanBenchTests(unittest.TestCase):
         with patch("builtins.input", return_value="Y"), patch("builtins.print"), self.assertRaisesRegex(
                 BenchError, "sai định dạng"):
             run(self.port, self.record)
-        self.assertEqual(self.record["last_requested_us"], 1333)
-        self.assertEqual(self.record["commanded_us"], [1500])
+        self.assertEqual(self.record["last_requested_us"], 544)
+        self.assertEqual(self.record["commanded_us"], [1472])
         self.assertEqual(self.record["firmware_state"], "ESTOP")
         self.assertTrue(self.record["pwm_off_confirmed"])
         self.assertEqual([c.args[0] for c in self.port.write.call_args_list], self.commands[:4] + [b"!\n"])
@@ -106,4 +106,4 @@ class PanBenchTests(unittest.TestCase):
             run(self.port, self.record)
         self.assertEqual(self.record["firmware_reason"], "ERR DELTA")
         self.assertTrue(self.record["pwm_off_confirmed"])
-        self.assertEqual(self.port.write.call_args.args[0], b"PAN 1333\n")
+        self.assertEqual(self.port.write.call_args.args[0], b"PAN 544\n")

@@ -65,6 +65,19 @@ def main() -> None:
                             *shared_sources, *sources, "-o", str(executable)],
                            cwd=ROOT, check=True)
             subprocess.run([str(executable)], cwd=ROOT, check=True)
+        name = "pan_tilt_mission"
+        executable = Path(directory) / (name + (".exe" if os.name == "nt" else ""))
+        subprocess.run([*options, "-DPBL6_PTZ_HOLD=1", "-DPBL6_MISSION_PTZ=1", "-DPBL6_PAN_TILT_ONLY=1",
+                        "-Iinclude", "-Isrc", f"test/{name}_test.cpp", *shared_sources, "-o", str(executable)],
+                       cwd=ROOT, check=True)
+        subprocess.run([str(executable)], cwd=ROOT, check=True)
+        name = "phase92_hold"
+        executable = Path(directory) / (name + (".exe" if os.name == "nt" else ""))
+        subprocess.run([*options, "-DPBL6_PTZ_HOLD=1", "-Iinclude", "-Isrc",
+                        "test/phase92_test.cpp", *shared_sources, "-o", str(executable)],
+                       cwd=ROOT, check=True)
+        subprocess.run([str(executable)], cwd=ROOT, check=True)
+
 
 
 if __name__ == "__main__":

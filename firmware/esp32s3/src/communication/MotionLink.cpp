@@ -82,7 +82,7 @@ void MotionLink::event(std::string_view name, std::string_view payload) {
 
 void MotionLink::respond(std::string_view session, uint32_t id, const char* kind, std::string_view name,
                          std::string_view payload) {
-    char fields[112];
+    char fields[150];
     const int size = std::snprintf(fields, sizeof(fields), "command_id=%" PRIu32 "%s%.*s", id,
                                    payload.empty() ? "" : ",", int(payload.size()),
                                    payload.empty() ? "" : payload.data());
@@ -176,9 +176,13 @@ void MotionLink::dispatch(std::string_view raw, uint32_t now) {
     if (name == "HELLO" && !data.count) {
         char pwmCapability[64]{};
         if (localPwm_)
-            std::snprintf(pwmCapability, sizeof(pwmCapability), ",ol=%u,pwm_max=%u%s",
-                          localField_ ? (experimental_ ? 6U : 5U) : 2U, unsigned(drive_.pwmLimit()),
+        {
+            const int size = std::snprintf(pwmCapability, sizeof(pwmCapability), ",ol=%u,pwm_max=%u%s",
+                          localField_ ? (mission_ ? 7U : (experimental_ ? 6U : 5U)) : 2U, unsigned(drive_.pwmLimit()),
                           localField_ ? (drive_.manualPwmAllowed() ? ",field=1,manual_pwm=1" : ",field=1") : "");
+            if (localField_ && mission_ && drive_.turnReverseDuty() && size > 0 && size < int(sizeof(pwmCapability)))
+                std::snprintf(pwmCapability + size, sizeof(pwmCapability) - size, ",turn_rev=%d", drive_.turnReverseDuty());
+        }
         std::snprintf(reply.done.data(), reply.done.size(),
                       "boot_id=%08" PRIX32 ",arm_token=%" PRIu32 ",profile=PHASE5,bench=%u,cal=%u%s",
                       bootId_, generation_, unsigned(localBench_), unsigned(drive_.calibrated()),
@@ -204,6 +208,7 @@ void MotionLink::dispatch(std::string_view raw, uint32_t now) {
         else if (pwmMode ? !localPwm_ : !localBench_) reply.error = "SAFE_MODE";
         else if (fault_) reply.error = "FAULT";
         else if (!pwmMode && !drive_.calibrated()) reply.error = "CALIBRATION_PENDING";
+        else if (armGuard_ && !armGuard_()) reply.error = "PTZ_INTERLOCK";
         else if (drive_.arm(now) != drive::Request::Ok) reply.error = "INTERLOCK";
         else { armed_ = true; pwmArmed_ = pwmMode; pwmOwner_ = PwmOwner::None; armedAt_ = lastHeartbeat_ = now; recovery_.reset(); }
         event("ARM_STATUS", armed_ ? "armed=1" : "armed=0");
@@ -253,8 +258,9 @@ void MotionLink::dispatch(std::string_view raw, uint32_t now) {
         uint32_t lease = 0;
         if (data.count != 3 || !number(data.get("left_pwm"), left) ||
             !number(data.get("right_pwm"), right) || !number(data.get("lease_ms"), lease) ||
-            !lease || lease > maxManualPwmLeaseMs || left < -drive::manualReverseDuty ||
-            right < -drive::manualReverseDuty || left > drive_.pwmLimit() || right > drive_.pwmLimit())
+            !lease || lease > maxLeaseMs || left < -int(drive_.pwmLimit()) ||
+            right < -int(drive_.pwmLimit()) || left > drive_.pwmLimit() || right > drive_.pwmLimit() ||
+            !drive_.manualRequestAllowed({left, right}, lease * 1000))
             reply.error = "INVALID";
         else if (!localField_ || !localPwm_ || !drive_.manualPwmAllowed()) reply.error = "SAFE_MODE";
         else if (!armed_ || fault_) reply.error = "NOT_ARMED";
@@ -312,10 +318,11 @@ void MotionLink::telemetry(uint32_t now) {
 }
 
 void MotionLink::tick(uint32_t now) {
+    if (armed_ && armGuard_ && !armGuard_()) stop("PTZ_INTERLOCK", true);
     if (armed_ && now - lastHeartbeat_ >= heartbeatLimitUs) stop("HEARTBEAT_LOST", true);
     if (armed_ && pwmArmed_ && localField_ && !recovery_.active()) {
         const bool manual = pwmOwner_ == PwmOwner::Manual;
-        if (now - armedAt_ >= (manual ? manualRunLimitUs : fieldLimitUs()))
+        if ((manual || !mission_) && now - armedAt_ >= (manual ? manualRunLimitUs : fieldLimitUs()))
             stop(manual ? "MANUAL_LIMIT" : "FIELD_LIMIT", true);
     }
     drive_.tick(now);

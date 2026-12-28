@@ -17,10 +17,14 @@ LIFTED_PWM_PROFILE = "2"
 FIELD_PWM_LIMIT = 255
 FIELD_PWM_PROFILE = "5"
 EXPERIMENTAL_PWM_PROFILE = "6"
+MISSION_PWM_PROFILE = "7"
 FIELD_PIVOT_REVERSE_PWM = 180
 FIELD_PIVOT_FORWARD_PWM = 190
 FIELD_PIVOT_LEASE_S = .100
 FIELD_PIVOT_WINDOW_S = .300
+TURN_REVERSE_PWM = 240
+MANUAL_LEASE_S = .200
+TURN_LEASE_S = .300
 
 
 class SerialMode(str, Enum):
@@ -72,13 +76,18 @@ class SerialService:
 
     def __init__(self, transport: SerialTransport, safety: SafetyManager, mode, *, logger=None,
                  session_factory=lambda: secrets.token_hex(8), ptz_channel=None, allow_pivot=False, allow_recovery=False,
-                 require_manual_pwm=False, manual_reverse_limit=180, experimental_field=False):
+                 require_manual_pwm=False, manual_reverse_limit=180, experimental_field=False, mission_field=False,
+                 ptz_permit=None):
         self.ptz_channel = ptz_channel
+        self.ptz_permit = ptz_permit or safety.permits_motion
         self.transport = transport
         self.safety = safety
         self.mode = SerialMode(mode)
         self.experimental_field = bool(experimental_field)
-        if self.experimental_field and self.mode != SerialMode.PWM_FIELD:
+        self.mission_field = bool(mission_field)
+        if self.experimental_field and self.mission_field:
+            raise ValueError("Select a single FIELD capability")
+        if (self.experimental_field or self.mission_field) and self.mode != SerialMode.PWM_FIELD:
             raise ValueError("Experimental capability requires FIELD")
         self.allow_pivot = allow_pivot and self.mode == SerialMode.PWM_FIELD
         self.allow_recovery = allow_recovery and self.mode == SerialMode.PWM_FIELD
@@ -100,6 +109,8 @@ class SerialService:
         self._action = None
         self._stop_reason = None
         self._stop_command = "STOP"
+        self.last_motion_rejection = None
+        self.last_stop_reason = None
         self._last_source = None
         self._sent_source = None
         self._sent_short_lease = False
@@ -110,6 +121,7 @@ class SerialService:
         self._arm_token = None
         self._pwm_capable = False
         self._manual_pwm_capable = False
+        self._turn_reverse = 0
         self._id = self._event_id = 0
         self._heartbeat_at = self._sent_motion_at = 0
         self._rx_bytes = self._rx_frames = 0
@@ -135,6 +147,11 @@ class SerialService:
     @property
     def manual_pwm_capable(self):
         return self._manual_pwm_capable
+
+    @property
+    def turn_capable(self):
+        """The firmware accepts enough reverse duty for an in-place half turn."""
+        return self._manual_pwm_capable and self._turn_reverse >= TURN_REVERSE_PWM
 
     @property
     def pwm_capable(self):
@@ -215,6 +232,7 @@ class SerialService:
 
     def publish_pwm(self, frame_id, timestamp, duty, now, *, valid_until=None):
         if self.mode not in PWM_MODES:
+            self.last_motion_rejection = "wrong_mode"
             return False
         pwm_limit = FIELD_PWM_LIMIT if self.mode == SerialMode.PWM_FIELD else LIFTED_PWM_LIMIT
         valid_duty = (len(duty) == 2 and all(type(value) is int for value in duty))
@@ -224,9 +242,16 @@ class SerialService:
                           (self.allow_pivot and self._pwm_capable and low == -FIELD_PIVOT_REVERSE_PWM
                            and 180 <= high <= FIELD_PIVOT_FORWARD_PWM and valid_until is not None
                            and 0 < valid_until - now <= FIELD_PIVOT_LEASE_S))
-        if (not isfinite(timestamp) or not 0 <= now - timestamp <= self.motion_age_s
-                or (valid_until is not None and (not isfinite(valid_until) or valid_until <= now))
-                or not valid_duty or not any(duty)):
+        if not isfinite(timestamp) or not 0 <= now - timestamp <= self.motion_age_s:
+            rejection = "stale_pwm_frame"
+        elif valid_until is not None and (not isfinite(valid_until) or valid_until <= now):
+            rejection = "pwm_deadline_expired"
+        elif not valid_duty or not any(duty):
+            rejection = "invalid_pwm_duty"
+        else:
+            rejection = None
+        if rejection:
+            self.last_motion_rejection = rejection
             self.stop("invalid_pwm")
             return False
         return self._publish_setpoint(PwmSetpoint(frame_id, timestamp, tuple(duty), valid_until))
@@ -243,18 +268,40 @@ class SerialService:
             return False
         return self._publish_setpoint(PwmSetpoint(frame_id, timestamp, tuple(duty), valid_until, True))
 
+    def publish_turn_pwm(self, frame_id, timestamp, duty, now, *, valid_until):
+        """Publish counter-rotating wheels, a straight advance, or a rest that keeps the ARM session."""
+        # A rest needs no motor lease; the longer limit only covers a slow picture.
+        lease_limit = MANUAL_LEASE_S if min(duty) > 0 else TURN_LEASE_S
+        if (self.mode != SerialMode.PWM_FIELD or not self.turn_capable
+                or len(duty) != 2 or any(type(value) is not int for value in duty)
+                or any(abs(value) > TURN_REVERSE_PWM for value in duty)
+                or (any(duty) and (duty[0]*duty[1] == 0 or max(duty) < 0))
+                or not isfinite(timestamp) or not isfinite(valid_until)
+                or not 0 <= now - timestamp <= self.motion_age_s
+                or not 0 < valid_until - now <= lease_limit):
+            self.last_motion_rejection = "invalid_turn_pwm"
+            self.stop("invalid_turn_pwm")
+            return False
+        return self._publish_setpoint(PwmSetpoint(frame_id, timestamp, tuple(duty), valid_until, True))
+
     def _publish_setpoint(self, motion):
         with self._lock:
             if (self.state != SerialState.ARMED or self.mode == SerialMode.SERIAL_CONNECTED_SAFE
                     or self._stop_reason is not None or self.recovery_active):
+                if self.state != SerialState.ARMED or self._stop_reason is not None:
+                    self.last_motion_rejection = self._stop_reason or self.last_stop_reason or 'serial_not_armed'
+                else:
+                    self.last_motion_rejection = 'motion_owner_unavailable'
                 return False
             key = (motion.frame_id, motion.timestamp)
             if self._last_source and (key[0] <= self._last_source[0] or key[1] <= self._last_source[1]):
                 self._motion = self._action = None
                 self._stop_reason = "stale_motion"
+                self.last_motion_rejection = "stale_motion"
                 return False
             self._last_source = key
             self._motion = motion
+            self.last_motion_rejection = None
             return True
 
     def start(self):
@@ -290,6 +337,7 @@ class SerialService:
         self._log(command=name, seq=frame.id)
 
     def _disconnect(self, now, reason):
+        self.last_stop_reason = reason
         if self.ptz_channel is not None:
             self.ptz_channel.reset()
         telemetry_age = round(now - self._heard, 3) if self._boot_id is not None else None
@@ -308,6 +356,7 @@ class SerialService:
         self._pending = self._session = None
         self._pwm_capable = False
         self._manual_pwm_capable = False
+        self._turn_reverse = 0
         self._sent_source = None
         self._sent_short_lease = False
         self._probe_at = self._last_rx_at = None
@@ -428,7 +477,10 @@ class SerialService:
             self._boot_id, self._arm_token = fields["boot_id"], fields["arm_token"]
             field_firmware = fields.get("field") == "1"
             self._manual_pwm_capable = field_firmware and fields.get("manual_pwm") == "1"
-            pwm_profile = (EXPERIMENTAL_PWM_PROFILE if self.experimental_field else FIELD_PWM_PROFILE) if field_firmware else LIFTED_PWM_PROFILE
+            turn = fields.get("turn_rev", "0")
+            self._turn_reverse = int(turn) if turn.isdecimal() else 0
+            pwm_profile = (MISSION_PWM_PROFILE if self.mission_field else
+                           EXPERIMENTAL_PWM_PROFILE if self.experimental_field else FIELD_PWM_PROFILE) if field_firmware else LIFTED_PWM_PROFILE
             pwm_limit = FIELD_PWM_LIMIT if field_firmware else LIFTED_PWM_LIMIT
             self._pwm_capable = (fields.get("ol") == pwm_profile
                                  and fields.get("pwm_max") == str(pwm_limit)
@@ -439,12 +491,13 @@ class SerialService:
             self._log(done=name, seq=frame.id, boot_id=self._boot_id,
                       bench=fields["bench"] == "1", calibrated=fields["cal"] == "1",
                       pwm_capable=self._pwm_capable, manual_pwm_capable=self._manual_pwm_capable,
-                      pwm_max=fields.get("pwm_max"), pwm_field=field_firmware,
+                      turn_reverse=self._turn_reverse, pwm_max=fields.get("pwm_max"), pwm_field=field_firmware,
                       firmware_profile=fields.get("profile"), open_loop_profile=fields.get("ol"))
             return
         self._log(done=name, seq=frame.id)
         if name in ("ARM", "ARM_PWM"):
             self.state = SerialState.ARMED
+            self.last_stop_reason = None
             self._heartbeat_at = self._sent_motion_at = now
             self._sent_short_lease = False
             self.recovery_status = {}
@@ -493,6 +546,7 @@ class SerialService:
                 recovery_request = self._recovery_request
                 recovery_update = self._recovery_update
             if stop:
+                self.last_stop_reason = stop
                 self._log(reason=stop)
                 if stop_command == "E_STOP":
                     self.state = SerialState.FAULT
@@ -548,7 +602,7 @@ class SerialService:
                 self._log(status_probe="sent", telemetry_age_s=round(telemetry_age, 3))
             elif self.ptz_channel is not None and self.state == SerialState.LOCKED:
                 raw = self.ptz_channel.take(
-                    now, allow_motion=self.mode != SerialMode.SERIAL_CONNECTED_SAFE and self.safety.permits_motion())
+                    now, allow_motion=self.mode != SerialMode.SERIAL_CONNECTED_SAFE and self.ptz_permit())
                 if raw:
                     self.transport.send(raw)
             elif self.state == SerialState.ARMED:
@@ -583,6 +637,8 @@ class SerialService:
                             if lease_ms < 1:
                                 self.stop("motion_timeout")
                                 return
+                        if motion.manual and min(motion.duty) >= 0:
+                            lease_ms = min(lease_ms, int(MANUAL_LEASE_S * 1000))
                         self._log(frame_id=motion.frame_id, pwm=motion.duty)
                         command_name = "SET_MANUAL_PWM" if motion.manual else "SET_WHEEL_PWM"
                         self._transmit(command_name, now, {"left_pwm": str(left), "right_pwm": str(right),

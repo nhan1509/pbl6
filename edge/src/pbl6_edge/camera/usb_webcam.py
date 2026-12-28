@@ -21,8 +21,10 @@ def discover_usb():
 
 
 class UsbWebcam:
-    def __init__(self, size, *, device=None, target_fps=30, pixel_format='MJPG', controls=None):
+    def __init__(self, size, *, device=None, target_fps=30, pixel_format='MJPG', controls=None,
+                 rotate_clockwise=False):
         self.size = tuple(size)
+        self.rotate_clockwise = rotate_clockwise
         self.device = device
         self.target_fps = target_fps
         self.pixel_format = pixel_format
@@ -109,6 +111,8 @@ class UsbWebcam:
             self.close()
             self._retry_at = monotonic() + 1.0
             raise CameraError('USB webcam frame unavailable')
+        if self.rotate_clockwise:
+            frame = cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
         return CameraFrame(frame, {'ReceivedMonotonicNs': monotonic_ns(), 'device': self.active_device,
                                   'negotiated_fps': self.actual_fps, 'pixel_format': self.actual_format},
                            (monotonic() - start) * 1000)

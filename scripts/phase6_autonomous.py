@@ -104,7 +104,7 @@ def run(args):
     import numpy as np
     from pbl6_edge.camera.frames import CameraError
     from pbl6_edge.camera.usb_profile import load_usb_profile, usb_camera, usb_tracking
-    from pbl6_edge.control.path_geometry.coordinates import USB_CAMERA_ORIGIN, USB_WHEEL_AXLE_POSITION
+    from pbl6_edge.control.path_geometry.coordinates import USB_CAMERA_ORIGIN
     from pbl6_edge.vision.config import load_config
     from pbl6_edge.vision.pipeline import VisionPipeline
     from pbl6_edge.vision.scanline import pivot_recovery_direction
@@ -112,6 +112,8 @@ def run(args):
     usb = args.camera_height is None and args.mode != MOCK or args.usb_profile is not None
     if usb:
         usb_profile = load_usb_profile(args.usb_profile or ROOT / "edge/config/usb_webcam.json")
+        if args.mode in (FIELD, LIFTED) and usb_profile.get('field_verified', True) is not True:
+            raise ValueError('USB profile restricted to static tests and dry-run')
         if (args.usb_field_trial or args.experimental_corner) and (not usb_profile['calibration_verified'] or not usb_profile.get('device')):
             raise ValueError('USB FIELD trial requires a measured, device-specific profile')
         settings, calibration, tracker = usb_tracking(usb_profile, ROOT / "edge/config/phase3_path_tracking.json",
@@ -189,6 +191,14 @@ def run(args):
               "approach_mm":args.experimental_approach_mm,
               "segments":[asdict(segment) for segment in segments], "measured_wheel_map":curves is not None,
               "capture_only":not field})
+    marker_monitor = None
+    marker_status = None
+    marker_event_emitted = None
+    if args.marker_stop:
+        from pbl6_edge.vision.marker_validation import load_marker_config, LiveMarkerMonitor
+        marker_config = load_marker_config(ROOT / 'edge/config/marker_validation.json')
+        marker_monitor = LiveMarkerMonitor(marker_config,usb_profile['meters_per_pixel_x'],
+                                           usb_profile['meters_per_pixel_y'],experimental.mpp)
     simulation = MockPwmOutput() if args.mode == MOCK else None
     motion_enabled = args.mode in (LIFTED, FIELD)
     confirmation = "FIELD" if field else "LIFTED"
@@ -397,7 +407,7 @@ def run(args):
                     and (vision.tracking_state in (TrackingState.LOST, TrackingState.DEGRADED)
                          or path.geometry.path_state.value == "DEGRADED")):
                 recovery_direction = pivot_recovery_direction(vision.scanline_results, debug.binary_clean,
-                                                              calibration.width_at(vision.evaluation_y / 239),
+                                                              calibration.width_at(vision.evaluation_y / (calibration.resolution[1] - 1)),
                                                               vision.reference_center_x,
                                                               degraded=vision.tracking_state == TrackingState.DEGRADED)
             marker_suspected = bool(marker_guard and marker_guard.marker_suspected(
@@ -408,10 +418,50 @@ def run(args):
             frame_encoder_sample, frame_telemetry_sample = encoder_sample, telemetry_sample
             now = monotonic()
             if experimental is not None:
+                marker_ready = False
+                marker_speed = None
+                marker_kick = None
+                marker_event = None
+                if marker_monitor is not None:
+                    segment = experimental.segments[experimental.index]
+                    eligible = segment.kind in ('APPROACH','STRAIGHT')
+                    active = serial_state == SerialState.ARMED or (not field and serial_state == SerialState.LOCKED)
+                    marker_frame = debug.original if (debug is not None and not failed_camera and not stale_sensor
+                                                      and 0 <= now-vision.timestamp_monotonic <= .18) else None
+                    marker_status = marker_monitor.update(vision.frame_id,marker_frame,frame_encoder_sample,
+                                                          now,experimental.index,active,eligible,frame_timestamp=vision.timestamp_monotonic)
+                    line_ready = (experimental.straight_observation(vision,path,now,marker_frame,calibration.width_at(.5))
+                                  if eligible else None)
+                    verified_target = (experimental.late_vision_curvature(vision,path,now,False,marker_frame,
+                                                                         calibration.width_at(.5))[0]
+                                       if eligible and line_ready is None else None)
+                    verified_line = line_ready is not None or verified_target is not None
+                    marker_ready = eligible and (marker_status['ready'] or verified_line)
+                    marker_status['line_ready'] = verified_line
+                    if marker_ready:
+                        marker_status['ready'] = True
+                    if eligible and (args.experimental_route == 'marker' or marker_status['pending']):
+                        marker_speed = marker_config['approach_mps']
+                        marker_kick = (marker_config['startup_pwm'],marker_config['startup_s'])
+                    marker_event = marker_status.get('event')
+                    if marker_event is not None and marker_event != marker_event_emitted:
+                        emit(marker_event)
+                        if marker_event.get('kind') == 'START':
+                            emit({'event':'marker_start_continue','frame_id':vision.frame_id})
+                        marker_event_emitted = marker_event
                 decision = experimental.plan(vision,path,now,serial_state,encoder_sample=frame_encoder_sample,
                                              telemetry_sample=frame_telemetry_sample,marker_suspected=marker_suspected,
                                              frame=debug.original if debug is not None else None,
-                                             expected_width=calibration.width_at(.5))
+                                             expected_width=calibration.width_at(.5),
+                                             marker_ready=marker_ready,marker_speed=marker_speed,marker_kick=marker_kick)
+                if (marker_event is not None and marker_event['event'] == 'marker_observed'
+                        and marker_event.get('kind') in ('STATION','END')
+                        and (not decision.stop_reason or decision.stop_reason == 'experimental_route_complete')
+                        and (serial_state == SerialState.ARMED or (not field and serial_state == SerialState.LOCKED))):
+                    decision = experimental.stop('marker_stop')
+                    experimental.status['marker_kind'] = marker_event['kind']
+                elif args.experimental_route == 'marker' and decision.stop_reason == 'experimental_route_complete':
+                    decision = experimental.stop('marker_not_found')
             else:
                 decision = planner.plan(vision, path, now, SerialState.ARMED if recovery_dry_run else serial_state,
                                         recovery_direction=recovery_direction, encoder_sample=frame_encoder_sample,
@@ -537,7 +587,7 @@ def run(args):
                 "line_center_camera_m": tracker.estimator.transform.to_camera(vision.center_x, vision.evaluation_y)
                     if vision.center_x is not None and usb else None,
                 "camera_origin_m": USB_CAMERA_ORIGIN if usb else None,
-                "wheel_axle_camera_m": USB_WHEEL_AXLE_POSITION if usb else None,
+                "wheel_axle_camera_m": (0., -calibration.forward_mount_mm / 1000) if usb else None,
                 "lateral_error_axle_m": next((float(np.polynomial.Polynomial(path.geometry.polynomial_coefficients)(0))
                     for low, high in path.geometry.support_intervals if low <= 0 <= high), None)
                     if usb and path.geometry.polynomial_coefficients else None,
@@ -583,6 +633,7 @@ def run(args):
                 "recovery_failure_reason": service.recovery_status.get("why") or recovery_reject_reason,
                 "last_valid_path": asdict(active_recovery.last) if active_recovery and active_recovery.last else None,
                 "marker_suspected": marker_suspected,
+                "marker_status": marker_status,
                 "frame_age_ms": round((now - path.command.timestamp) * 1000, 2),
                 "applied_pwm": (simulation.applied_pwm if simulation else
                                 [telemetry.get("left_pwm"), telemetry.get("right_pwm")]),
@@ -669,7 +720,25 @@ def run(args):
             telemetry = service.telemetry
             fault = telemetry.get("fault")
             reason = reason or (fault if fault and fault != "NONE" else serial_stop_reason) or "serial_stop"
+            if reason == 'marker_stop' and confirmed and zero_confirmed:
+                # Collect encoder pulses from mechanical rundown after output is disabled.
+                settle_until = monotonic()+.5
+                while monotonic() < settle_until:
+                    sleep(.02)
             final_encoder = [service.encoder.get('left_count'),service.encoder.get('right_count')]
+            marker_stop_result = None
+            if reason == 'marker_stop' and marker_status is not None:
+                event = marker_status.get('event')
+                if (event and confirmed and zero_confirmed and encoder_sample is not None
+                        and 0 <= monotonic()-encoder_sample[0] <= .35
+                        and all(type(v) is int for v in final_encoder)):
+                    delta = [a-b for a,b in zip(final_encoder,event['encoder_counts'])]
+                    if min(delta) >= 0:
+                        error_m = sum(delta)*experimental.mpp/2-event['last_bar_relative_m']
+                        marker_stop_result = dict(event,final_encoder_counts=final_encoder,
+                                                  estimated_stop_error_m=error_m,
+                                                  within_tolerance=abs(error_m)<=marker_config['stop_tolerance_m'])
+                        emit({"event":"marker_stop_result","result":marker_stop_result})
             stop_encoder = (stop_frame or {}).get('encoder_sample_counts')
             post_stop_delta = ([a-b for a,b in zip(final_encoder,stop_encoder)]
                                if stop_encoder and all(type(v) is int for v in final_encoder+list(stop_encoder)) else None)
@@ -684,8 +753,8 @@ def run(args):
                        "hardware_fault_reason": (stop_frame or {}).get('hardware_fault_reason'),
                        "final_encoder_counts":final_encoder,"post_stop_encoder_delta":post_stop_delta}
                      if experimental is not None else {}),
-                  "stop_frame": stop_frame})
-            return 0 if confirmed and zero_confirmed and reason in ("FIELD_LIMIT", "session_timeout", "operator", "experimental_route_complete") else 1
+                  "marker_stop_result": marker_stop_result, "stop_frame": stop_frame})
+            return 0 if confirmed and zero_confirmed and reason in ("FIELD_LIMIT", "session_timeout", "operator", "experimental_route_complete", "marker_stop") else 1
     if unexpected_output:
         raise RuntimeError("MCU reported active output in locked mode")
     if args.mode in (DRY_RUN, LIFTED, FIELD) and (not telemetry_samples or link_events["serial_disconnects"]):
@@ -708,10 +777,11 @@ def main(argv=None):
     parser.add_argument("--usb-field-trial", action="store_true", help="Explicit operator-armed, bounded forward USB trial")
     parser.add_argument("--experimental-corner", action="store_true", help="Explicit SVG/encoder corner experiment")
     parser.add_argument("--experimental-config", type=Path, default=ROOT / 'edge/config/experimental_corner.json')
-    parser.add_argument("--experimental-route", choices=('corner1','corner2','both'), default='corner1')
+    parser.add_argument("--experimental-route", choices=('corner1','corner2','both','marker'), default='corner1')
     parser.add_argument("--experimental-approach-mm",type=int,default=0,
                         help="Measured axle-to-tangent distance along the preceding straight")
     parser.add_argument("--experimental-wheel-map", type=Path, help="Measured loaded independent wheel curves")
+    parser.add_argument("--marker-stop", action="store_true", help="Explicit camera marker STOP trial within experimental route")
     parser.add_argument("--wheel-map", type=Path, help="Measured left/right PWM-speed curves for preview")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--web-port", type=int, default=8081)
@@ -736,6 +806,10 @@ def main(argv=None):
                                      or args.usb_field_trial or args.pwm_preview or args.field_forward_corner
                                      or args.field_pivot_recovery or args.active_recovery or args.field_degraded_grace):
         parser.error("Experimental corner requires measured USB FIELD/DRY_RUN and excludes other motor modes")
+    if args.marker_stop and not args.experimental_corner:
+        parser.error('--marker-stop requires --experimental-corner')
+    if args.experimental_route == 'marker' and not args.marker_stop:
+        parser.error('Marker-only route requires --marker-stop')
     if args.experimental_corner and args.mode == FIELD and not args.experimental_wheel_map:
         parser.error("Experimental FIELD requires --experimental-wheel-map with measured loaded curves")
     if args.experimental_wheel_map and not args.experimental_corner:
